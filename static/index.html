@@ -3370,225 +3370,291 @@
 })();
 </script>
 
-<!-- Floating ChannelTalk-style AI Assistant Widget -->
+<!-- Slack-style Left Fixed AI Sidebar (Color-Coded + Autonomous 5-AI Roundtable) -->
 <style>
-  .mgg-dock-fab {
-    position: fixed; right: 22px; bottom: 22px; z-index: 9990;
-    width: 56px; height: 56px; border-radius: 999px; border: 1px solid rgba(0,0,0,.06);
-    background: #ffffff; color: #18181b;
-    box-shadow: 0 12px 32px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.08);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 23px; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
+  body.mgg-sb-open { padding-left: 396px; transition: padding-left .2s ease; }
+  @media (max-width: 980px) { body.mgg-sb-open { padding-left: 0; } }
+
+  .mgg-sb-toggle {
+    position: fixed; left: 14px; bottom: 18px; z-index: 9992;
+    border: 1px solid rgba(0,0,0,.08); background: #18181b; color: #fff;
+    border-radius: 999px; padding: 11px 16px; font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0,0,0,.22); transition: transform .12s ease;
   }
-  .mgg-dock-fab:hover { transform: scale(1.06); box-shadow: 0 16px 38px rgba(0,0,0,.2); }
-  .mgg-dock-badge {
-    position: absolute; top: 2px; right: 2px; width: 14px; height: 14px;
-    border-radius: 999px; background: #22c55e; border: 2.5px solid #fff;
-  }
-  .mgg-dock-panel {
-    position: fixed; right: 22px; bottom: 90px; z-index: 9990;
-    width: min(376px, calc(100vw - 24px)); height: min(600px, calc(100vh - 118px));
-    background: #ffffff; border-radius: 26px;
-    box-shadow: 0 24px 64px rgba(0,0,0,.18), 0 4px 16px rgba(0,0,0,.06);
-    border: 1px solid rgba(0,0,0,.05);
-    display: none; flex-direction: column; overflow: hidden;
+  .mgg-sb-toggle:hover { transform: translateY(-1px); }
+  body.mgg-sb-open .mgg-sb-toggle { display: none; }
+
+  .mgg-sb {
+    position: fixed; left: 0; top: 0; bottom: 0; z-index: 9991;
+    width: 396px; max-width: 94vw; background: #ffffff;
+    border-right: 1px solid #e4e4e7;
+    box-shadow: 8px 0 36px rgba(0,0,0,.08);
+    display: flex; flex-direction: column;
+    transform: translateX(-100%); transition: transform .22s ease;
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
   }
-  .mgg-dock-panel.open { display: flex; animation: mggDockPop .18s ease-out; }
-  @keyframes mggDockPop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  .mgg-dock-hdr {
-    padding: 18px 20px 10px; display: flex; align-items: center; justify-content: space-between;
+  .mgg-sb.open { transform: translateX(0); }
+
+  .mgg-sb-hdr {
+    padding: 13px 16px; border-bottom: 1px solid #ececef;
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fafafa;
   }
-  .mgg-dock-title { font-size: 19px; font-weight: 800; color: #18181b; letter-spacing: -.02em; }
-  .mgg-dock-sub { font-size: 12px; color: #71717a; margin-top: 2px; }
-  .mgg-dock-body { flex: 1; overflow-y: auto; padding: 8px 18px 14px; display: flex; flex-direction: column; }
-  .mgg-dock-empty {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; gap: 14px; color: #71717a; padding: 24px 12px;
+  .mgg-sb-brand { display: flex; align-items: center; gap: 9px; }
+  .mgg-sb-logo {
+    width: 30px; height: 30px; border-radius: 9px; background: #48b81e; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px;
   }
-  .mgg-dock-empty-ico {
-    width: 66px; height: 66px; border-radius: 999px; background: #f4f4f5;
-    display: flex; align-items: center; justify-content: center; font-size: 30px; color: #a1a1aa;
+  .mgg-sb-title { font-size: 15px; font-weight: 800; color: #18181b; letter-spacing: -.02em; }
+  .mgg-sb-sub { font-size: 11px; color: #71717a; }
+  .mgg-sb-hdr-btns { display: flex; gap: 6px; }
+  .mgg-icon-btn {
+    border: 1px solid #e4e4e7; background: #fff; color: #3f3f46;
+    border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .mgg-dock-cta {
-    background: #93d0ff; color: #0b2545; border: none; border-radius: 999px;
-    padding: 12px 24px; font-size: 14px; font-weight: 700; cursor: pointer;
-    box-shadow: 0 6px 16px rgba(147,208,255,.45); transition: transform .12s ease;
+  .mgg-icon-btn:hover { background: #f4f4f5; }
+
+  .mgg-sb-channels {
+    display: flex; gap: 6px; overflow-x: auto; padding: 9px 12px;
+    border-bottom: 1px solid #ececef; background: #fff; scrollbar-width: none;
   }
-  .mgg-dock-cta:hover { transform: translateY(-1px); background: #7cc5fc; }
-  .mgg-agent-row {
-    display: flex; gap: 6px; overflow-x: auto; padding: 4px 16px 8px;
-    border-bottom: 1px solid #f1f1f4; scrollbar-width: none;
-  }
-  .mgg-agent-row::-webkit-scrollbar { display: none; }
-  .mgg-agent-pill {
-    flex: 0 0 auto; border: 1px solid #e4e4e7; background: #fafafa; color: #3f3f46;
-    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+  .mgg-sb-channels::-webkit-scrollbar { display: none; }
+  .mgg-ch-pill {
+    flex: 0 0 auto; border: 1.5px solid #e4e4e7; background: #fafafa; color: #3f3f46;
+    border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700;
     cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all .12s;
   }
-  .mgg-agent-pill.active { background: #18181b; color: #fff; border-color: #18181b; }
-  .mgg-agent-dot { width: 6px; height: 6px; border-radius: 999px; background: #22c55e; }
-  .mgg-agent-dot.wait { background: #f59e0b; }
-  .mgg-dock-msgs { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 10px 2px; }
-  .mgg-dm { display: flex; flex-direction: column; max-width: 84%; }
-  .mgg-dm.me { align-self: flex-end; align-items: flex-end; }
-  .mgg-dm.ai { align-self: flex-start; align-items: flex-start; }
-  .mgg-dm-meta { font-size: 11px; color: #71717a; margin: 0 4px 3px; font-weight: 600; }
-  .mgg-dm-bub {
-    padding: 10px 13px; border-radius: 16px; font-size: 13.5px; line-height: 1.48;
-    white-space: pre-wrap; word-break: break-word;
+  .mgg-ch-pill .ch-dot { width: 7px; height: 7px; border-radius: 999px; }
+  .mgg-ch-pill.active { color: #fff; border-color: transparent; }
+
+  .mgg-rt-bar {
+    display: none; align-items: center; gap: 6px; padding: 8px 12px;
+    background: #fefce8; border-bottom: 1px solid #fef08a; flex-wrap: wrap;
   }
-  .mgg-dm.me .mgg-dm-bub { background: #18181b; color: #fff; border-bottom-right-radius: 5px; }
-  .mgg-dm.ai .mgg-dm-bub { background: #f4f4f5; color: #18181b; border-bottom-left-radius: 5px; }
-  .mgg-dock-form {
-    display: flex; gap: 7px; padding: 10px 14px; border-top: 1px solid #f1f1f4; background: #fff;
+  .mgg-rt-bar.show { display: flex; }
+  .mgg-rt-btn {
+    border: none; border-radius: 999px; padding: 6px 11px; font-size: 11.5px;
+    font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .mgg-rt-start { background: #18181b; color: #fff; }
+  .mgg-rt-stop { background: #dc2626; color: #fff; }
+  .mgg-rt-more { background: #fff; color: #18181b; border: 1px solid #e4e4e7; }
+  .mgg-rt-status { font-size: 11px; color: #713f12; font-weight: 600; margin-left: auto; }
+
+  .mgg-sb-body {
+    flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 11px;
+    background: #fbfbfc;
+  }
+  .mgg-sb-msg { display: flex; gap: 9px; align-items: flex-start; max-width: 100%; }
+  .mgg-sb-msg.me { flex-direction: row-reverse; }
+  .mgg-sb-ava {
+    width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+    font-weight: 800; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .mgg-sb-col { display: flex; flex-direction: column; min-width: 0; max-width: 82%; }
+  .mgg-sb-msg.me .mgg-sb-col { align-items: flex-end; }
+  .mgg-sb-meta {
+    display: flex; align-items: center; gap: 5px; font-size: 11px;
+    margin: 0 2px 3px; font-weight: 700;
+  }
+  .mgg-sb-role { font-size: 10px; font-weight: 600; color: #71717a; }
+  .mgg-sb-time { font-size: 10px; font-weight: 500; color: #a1a1aa; }
+  .mgg-sb-bub {
+    padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-word;
+    border-left: 3.5px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .mgg-sb-msg.me .mgg-sb-bub {
+    background: #2563eb; color: #fff; border-left: none; border-bottom-right-radius: 4px;
+  }
+  .mgg-sb-empty {
+    margin: auto; text-align: center; padding: 28px 18px; color: #71717a;
+    display: flex; flex-direction: column; gap: 10px; align-items: center;
+  }
+  .mgg-sb-chip-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 4px; }
+  .mgg-sb-chip {
+    border: 1px solid #e4e4e7; background: #fff; color: #3f3f46; border-radius: 999px;
+    padding: 6px 11px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .mgg-sb-chip:hover { background: #f4f4f5; }
+
+  .mgg-sb-keys {
+    padding: 8px 12px; border-top: 1px solid #ececef; background: #fafafa;
+    display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #52525b;
+  }
+  .mgg-key-dots { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .mgg-kd { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+  .mgg-kd i { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
+
+  .mgg-sb-form {
+    display: flex; gap: 7px; padding: 10px 12px 13px; border-top: 1px solid #ececef; background: #fff;
     align-items: center;
   }
-  .mgg-dock-input {
-    flex: 1; border: 1px solid #e4e4e7; border-radius: 999px; padding: 10px 14px;
-    font-size: 13.5px; outline: none; background: #fafafa;
+  .mgg-sb-input {
+    flex: 1; border: 1.5px solid #e4e4e7; border-radius: 999px; padding: 10px 14px;
+    font-size: 13px; outline: none; background: #fafafa;
   }
-  .mgg-dock-input:focus { border-color: #18181b; background: #fff; }
-  .mgg-dock-send {
+  .mgg-sb-input:focus { border-color: #18181b; background: #fff; }
+  .mgg-sb-send {
     border: none; border-radius: 999px; background: #18181b; color: #fff;
-    padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
-  .mgg-dock-send.pk { background: #48b81e; }
-  .mgg-dock-tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    background: #f4f4f5; padding: 8px 6px 10px; border-top: 1px solid #ececef;
-  }
-  .mgg-dock-tab {
-    border: none; background: transparent; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    font-size: 11px; font-weight: 600; color: #71717a; padding: 4px 0;
-  }
-  .mgg-dock-tab.active { color: #18181b; font-weight: 800; }
-  .mgg-dock-tab span:first-child { font-size: 18px; line-height: 1; }
-  .mgg-home-card {
-    border: 1px solid #ececef; border-radius: 16px; padding: 12px 14px;
-    margin-bottom: 9px; display: flex; align-items: center; gap: 11px; cursor: pointer;
-    transition: background .12s, border-color .12s; background: #fff; width: 100%; text-align: left;
-  }
-  .mgg-home-card:hover { background: #fafafa; border-color: #d4d4d8; }
-  .mgg-home-ico {
-    width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center;
-    justify-content: center; font-size: 18px; flex-shrink: 0;
-  }
-  .mgg-home-name { font-size: 13.5px; font-weight: 700; color: #18181b; }
-  .mgg-home-desc { font-size: 11.5px; color: #71717a; margin-top: 1px; }
-  .mgg-set-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 2px; border-bottom: 1px solid #f1f1f4; font-size: 13px;
-  }
-  .mgg-pill-ok { font-size: 11px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 3px 9px; border-radius: 999px; }
-  .mgg-pill-wait { font-size: 11px; font-weight: 700; color: #92400e; background: #fef3c7; padding: 3px 9px; border-radius: 999px; }
 </style>
 
-<button class="mgg-dock-fab" id="mgg-dock-fab" aria-label="AI 팀 채팅 열기">
-  <span id="mgg-dock-fab-ico">💬</span>
-  <span class="mgg-dock-badge" title="Claude · Gemini · 피클 연결됨"></span>
+<button class="mgg-sb-toggle" id="mgg-sb-toggle" type="button">
+  <span>💬</span><span>mgg 팀 채팅</span>
 </button>
 
-<section class="mgg-dock-panel" id="mgg-dock-panel" aria-label="mgg AI 채팅">
-  <header class="mgg-dock-hdr">
-    <div>
-      <div class="mgg-dock-title" id="mgg-dock-title">대화</div>
-      <div class="mgg-dock-sub" id="mgg-dock-sub">담당 AI를 골라 바로 업무나 리서치를 맡기세요</div>
+<aside class="mgg-sb" id="mgg-sb" aria-label="mgg 슬랙형 AI 팀 사이드바">
+  <header class="mgg-sb-hdr">
+    <div class="mgg-sb-brand">
+      <div class="mgg-sb-logo">m</div>
+      <div>
+        <div class="mgg-sb-title">mgg 팀 채팅</div>
+        <div class="mgg-sb-sub" id="mgg-sb-sub"># 5ai-회의실 · 자율 토론</div>
+      </div>
+    </div>
+    <div class="mgg-sb-hdr-btns">
+      <button class="mgg-icon-btn" id="mgg-sb-keys-btn" type="button" title="API 키 설정">🔑</button>
+      <button class="mgg-icon-btn" id="mgg-sb-clear-btn" type="button" title="현재 채널 비우기">🗑</button>
+      <button class="mgg-icon-btn" id="mgg-sb-close" type="button" title="사이드바 접기">⟨</button>
     </div>
   </header>
 
-  <div class="mgg-agent-row" id="mgg-agent-row"></div>
-  <div class="mgg-dock-body" id="mgg-dock-body"></div>
+  <nav class="mgg-sb-channels" id="mgg-sb-channels"></nav>
 
-  <form class="mgg-dock-form" id="mgg-dock-form" style="display:none;">
-    <input class="mgg-dock-input" id="mgg-dock-input" type="text" placeholder="메시지를 입력하세요..." maxlength="500" autocomplete="off">
-    <button class="mgg-dock-send" id="mgg-dock-send" type="submit">전송</button>
+  <div class="mgg-rt-bar" id="mgg-rt-bar">
+    <button class="mgg-rt-btn mgg-rt-start" id="mgg-rt-auto-btn" type="button">▶ 자율 대화</button>
+    <button class="mgg-rt-btn mgg-rt-more" id="mgg-rt-more-btn" type="button">💬 한 라운드 더</button>
+    <span class="mgg-rt-status" id="mgg-rt-status">5명 대기 중</span>
+  </div>
+
+  <div class="mgg-sb-body" id="mgg-sb-body"></div>
+
+  <div class="mgg-sb-keys">
+    <div class="mgg-key-dots" id="mgg-key-dots"></div>
+    <span style="color:#71717a;">서버 저장</span>
+  </div>
+
+  <form class="mgg-sb-form" id="mgg-sb-form">
+    <input class="mgg-sb-input" id="mgg-sb-input" type="text" placeholder="주제를 던지면 AI들이 알아서 대화해요..." maxlength="600" autocomplete="off">
+    <button class="mgg-sb-send" id="mgg-sb-send" type="submit">전송</button>
   </form>
-
-  <nav class="mgg-dock-tabs">
-    <button class="mgg-dock-tab" data-dtab="home" type="button"><span>🏠</span><span>홈</span></button>
-    <button class="mgg-dock-tab active" data-dtab="chat" type="button"><span>💬</span><span>대화</span></button>
-    <button class="mgg-dock-tab" data-dtab="settings" type="button"><span>⚙️</span><span>설정</span></button>
-  </nav>
-</section>
+</aside>
 
 <script>
 (() => {
-  const AGENTS = {
-    roundtable: { id: 'roundtable', name: '5AI 회의', label: '5AI 회의실', role: '듀엣·닷츠·제미나이·뮤즈·피클', ico: '🤝', bg: '#fef9c3', provider: 'roundtable', research: false, desc: '5명이 서로 말 받아치며 회의해요!' },
-    claude: { id: 'claude', name: 'Claude', label: 'Claude', role: '기획 · 원고 · 코드', ico: '🟠', bg: '#ffedd5', provider: 'anthropic', research: false, desc: '원고·대본·카피·분석 즉시 작성' },
-    gemini: { id: 'gemini', name: 'Gemini', label: 'Gemini 리서치', role: '실시간 웹 리서치', ico: '🔵', bg: '#dbeafe', provider: 'gemini', research: true, desc: '최신 정보 검색 · 트렌드 · 출처 요약' },
-    gpt:    { id: 'gpt',    name: 'GPT',    label: 'GPT',    role: '전략 · 아이디어', ico: '🟣', bg: '#ede9fe', provider: 'openai', research: false, desc: '실제 OpenAI GPT-4o-mini 즉시 연결' },
-    muse:   { id: 'muse',   name: 'Muse',   label: 'Muse',   role: '넬스 · 매출 체크', ico: '🩷', bg: '#fce7f3', provider: 'gemini', research: true, desc: '넬스 월드 · 커머스 일정 리서치' },
-    pickle: { id: 'pickle', name: '피클',   label: '피클',   role: '실제 실행 · 배포', ico: '🥒', bg: '#dcfce7', provider: 'pickle', research: false, desc: '사이트 수정·배포·브라우저 조사 (5분 확인)' }
+  const PALETTE = {
+    duet:   { ico: '🎭', name: '듀엣',     role: '아이디어·카피', bg: '#fff1eb', border: '#ea580c', avaBg: '#ffedd5', text: '#9a3412' },
+    dots:   { ico: '🔴', name: '닷츠',     role: '기획·구조',     bg: '#f5f3ff', border: '#7c3aed', avaBg: '#ede9fe', text: '#5b21b6' },
+    gemini: { ico: '🔵', name: '제미나이', role: '트렌드·리서치', bg: '#eff6ff', border: '#2563eb', avaBg: '#dbeafe', text: '#1e40af' },
+    muse:   { ico: '🩷', name: '뮤즈',     role: '영상·커머스',   bg: '#fdf2f8', border: '#db2777', avaBg: '#fce7f3', text: '#9d174d' },
+    pickle: { ico: '🥒', name: '피클',     role: '실행·배포',     bg: '#f0fdf4', border: '#16a34a', avaBg: '#dcfce7', text: '#166534' },
+    claude: { ico: '🟠', name: 'Claude',   role: '기획·원고',     bg: '#fff7ed', border: '#ea580c', avaBg: '#ffedd5', text: '#9a3412' },
+    gpt:    { ico: '🟣', name: 'GPT',      role: '전략·아이디어', bg: '#f5f3ff', border: '#7c3aed', avaBg: '#ede9fe', text: '#5b21b6' },
+    me:     { ico: '민', name: '민진 대표님', role: '대표', bg: '#2563eb', border: '#2563eb', avaBg: '#18181b', text: '#1e40af' }
   };
+
+  const CHANNELS = {
+    roundtable: { id: 'roundtable', label: '# 5ai-회의실', name: '5AI 회의실', color: '#ca8a04', sub: '듀엣·닷츠·제미나이·뮤즈·피클 자율 토론', provider: 'roundtable', research: false },
+    claude:     { id: 'claude',     label: '# claude',     name: 'Claude',    color: '#ea580c', sub: '원고 · 대본 · 카피 즉시 작성', provider: 'anthropic', research: false },
+    gemini:     { id: 'gemini',     label: '# 제미나이',   name: '제미나이',  color: '#2563eb', sub: '실시간 웹 검색 · 트렌드 리서치', provider: 'gemini', research: true },
+    gpt:        { id: 'gpt',        label: '# gpt',        name: 'GPT',       color: '#7c3aed', sub: 'OpenAI gpt-4o-mini 즉시 연결', provider: 'openai', research: false },
+    muse:       { id: 'muse',       label: '# 뮤즈',       name: '뮤즈',      color: '#db2777', sub: '넬스 월드 · 커머스 · 매출 체크', provider: 'muse', research: false },
+    pickle:     { id: 'pickle',     label: '# 피클',       name: '피클',      color: '#16a34a', sub: '실제 수정 · 배포 · 브라우저 (5분 확인)', provider: 'pickle', research: false }
+  };
+  const CH_IDS = Object.keys(CHANNELS);
   const STORE_KEY = 'mgg-dock-threads-v2';
-  const LEGACY_KEY = 'mgg-dock-messages-v1';
-  const AGENT_IDS = Object.keys(AGENTS);
-  let tab = 'chat';
-  let activeAgent = 'claude';
-  let started = false;
-  let aiStatus = { anthropic: true, gemini: true };
 
-  const fab = document.getElementById('mgg-dock-fab');
-  const fabIco = document.getElementById('mgg-dock-fab-ico');
-  const panel = document.getElementById('mgg-dock-panel');
-  const titleEl = document.getElementById('mgg-dock-title');
-  const subEl = document.getElementById('mgg-dock-sub');
-  const agentRow = document.getElementById('mgg-agent-row');
-  const bodyEl = document.getElementById('mgg-dock-body');
-  const formEl = document.getElementById('mgg-dock-form');
-  const inputEl = document.getElementById('mgg-dock-input');
-  const sendEl = document.getElementById('mgg-dock-send');
+  let activeCh = 'roundtable';
+  let aiStatus = { anthropic: false, gemini: false, openai: true, muse: false };
+  let autoLoopOn = false;
+  let autoRoundCount = 0;
+  let busy = false;
+  let autoTimer = null;
 
+  const sb = document.getElementById('mgg-sb');
+  const toggleBtn = document.getElementById('mgg-sb-toggle');
+  const closeBtn = document.getElementById('mgg-sb-close');
+  const chNav = document.getElementById('mgg-sb-channels');
+  const subEl = document.getElementById('mgg-sb-sub');
+  const rtBar = document.getElementById('mgg-rt-bar');
+  const rtAutoBtn = document.getElementById('mgg-rt-auto-btn');
+  const rtMoreBtn = document.getElementById('mgg-rt-more-btn');
+  const rtStatus = document.getElementById('mgg-rt-status');
+  const bodyEl = document.getElementById('mgg-sb-body');
+  const keyDots = document.getElementById('mgg-key-dots');
+  const formEl = document.getElementById('mgg-sb-form');
+  const inputEl = document.getElementById('mgg-sb-input');
+  const sendEl = document.getElementById('mgg-sb-send');
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function hhmm(ts) {
+    const d = new Date(ts || Date.now());
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
   function emptyThreads() {
     return { roundtable: [], claude: [], gemini: [], gpt: [], muse: [], pickle: [] };
   }
   function loadThreads() {
-    let base = emptyThreads();
+    const base = emptyThreads();
     try {
-      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-      if (raw && typeof raw === 'object') {
-        AGENT_IDS.forEach(k => { if (Array.isArray(raw[k])) base[k] = raw[k]; });
-        return base;
-      }
-      // Migrate legacy flat list once
-      const old = JSON.parse(localStorage.getItem(LEGACY_KEY) || '[]');
-      if (Array.isArray(old) && old.length) {
-        old.forEach(m => {
-          const k = AGENT_IDS.includes(m.agent) ? m.agent : 'claude';
-          base[k].push(m);
-        });
-        localStorage.setItem(STORE_KEY, JSON.stringify(base));
-      }
+      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      CH_IDS.forEach(k => { if (Array.isArray(raw[k])) base[k] = raw[k]; });
     } catch {}
     return base;
   }
-  function saveThread(agentId, list) {
+  function loadMsgs(ch = activeCh) {
+    return loadThreads()[ch] || [];
+  }
+  function saveThread(ch, list) {
     const trimmed = (list || []).slice(-100);
-    const threads = loadThreads();
-    threads[agentId] = trimmed;
-    localStorage.setItem(STORE_KEY, JSON.stringify(threads));
+    const t = loadThreads();
+    t[ch] = trimmed;
+    localStorage.setItem(STORE_KEY, JSON.stringify(t));
     fetch('/api/dock-history', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ agent: agentId, messages: trimmed })
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agent: ch, messages: trimmed })
     }).catch(() => {});
   }
-  function loadMsgs(agentId = activeAgent) {
-    return loadThreads()[agentId] || [];
+  function styleOfMsg(m) {
+    if (m.who === 'me') return PALETTE.me;
+    const key = m.member || m.agent || activeCh;
+    if (PALETTE[key]) return PALETTE[key];
+    const nm = String(m.name || '');
+    if (nm.includes('듀엣')) return PALETTE.duet;
+    if (nm.includes('닷츠')) return PALETTE.dots;
+    if (nm.includes('제미나이')) return PALETTE.gemini;
+    if (nm.includes('뮤즈')) return PALETTE.muse;
+    if (nm.includes('피클')) return PALETTE.pickle;
+    if (nm.includes('Claude')) return PALETTE.claude;
+    if (nm.includes('GPT')) return PALETTE.gpt;
+    return PALETTE.dots;
   }
-  async function syncThreadsFromServer() {
+
+  async function syncStatus() {
+    try {
+      const r = await fetch('/api/status');
+      if (r.ok) {
+        const d = await r.json();
+        if (d && d.providers) { aiStatus = d.providers; renderKeyDots(); }
+      }
+    } catch {}
+  }
+  async function syncFromServer() {
     try {
       const r = await fetch('/api/dock-history');
       if (!r.ok) return;
       const d = await r.json();
       if (!d || !d.threads) return;
       const local = loadThreads();
-      let merged = emptyThreads();
+      const merged = emptyThreads();
       let changed = false;
-      AGENT_IDS.forEach(k => {
+      CH_IDS.forEach(k => {
         const map = new Map();
         (local[k] || []).forEach(m => { if (m && m.id) map.set(m.id, m); });
         (d.threads[k] || []).forEach(m => {
@@ -3598,168 +3664,162 @@
       });
       if (changed) {
         localStorage.setItem(STORE_KEY, JSON.stringify(merged));
-        if (panel.classList.contains('open')) renderDock();
+        renderBody();
       }
     } catch {}
   }
-  function hhmm(ts) {
-    const d = new Date(ts || Date.now());
-    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  }
-  function escHtml(s) {
-    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-  }
-
-  async function syncStatus() {
-    try {
-      const r = await fetch('/api/status');
-      if (r.ok) {
-        const d = await r.json();
-        if (d && d.providers) aiStatus = d.providers;
-      }
-    } catch {}
-  }
-
-  async function syncDockPickleReplies() {
+  async function syncPickleReplies() {
     try {
       const r = await fetch('/api/pickle-inbox?status=done');
       if (!r.ok) return;
       const d = await r.json();
       if (!d || !Array.isArray(d.items)) return;
-      const msgs = loadMsgs('pickle');
+      const list = loadMsgs('pickle');
       let changed = false;
       d.items.forEach(item => {
         if (!item || !item.id || !item.reply) return;
         const rid = 'dock-pk-' + item.id;
-        if (msgs.some(m => m.id === rid)) return;
-        msgs.push({ id: rid, who: 'ai', agent: 'pickle', name: '피클', text: '✅ ' + item.reply, ts: item.acked_at || Date.now() });
+        if (list.some(m => m.id === rid)) return;
+        list.push({ id: rid, who: 'ai', agent: 'pickle', member: 'pickle', name: '🥒 피클', text: '✅ ' + item.reply, ts: item.acked_at || Date.now() });
         changed = true;
       });
-      if (changed) { saveThread('pickle', msgs); if (panel.classList.contains('open') && tab === 'chat' && activeAgent === 'pickle') renderDock(); }
+      if (changed) { saveThread('pickle', list); if (activeCh === 'pickle') renderBody(); }
     } catch {}
   }
 
-  function renderDock() {
-    document.querySelectorAll('.mgg-dock-tab').forEach(b => b.classList.toggle('active', b.dataset.dtab === tab));
-    const ag = AGENTS[activeAgent];
+  function renderKeyDots() {
+    const dot = (label, on) => `<span class="mgg-kd"><i style="background:${on ? '#22c55e' : '#e4e4e7'}"></i>${label}</span>`;
+    keyDots.innerHTML = dot('GPT', aiStatus.openai) + dot('Claude', aiStatus.anthropic) + dot('Gemini', aiStatus.gemini) + dot('피클', true);
+  }
+  function renderChannels() {
+    chNav.innerHTML = CH_IDS.map(id => {
+      const c = CHANNELS[id];
+      const isAct = id === activeCh;
+      return `<button class="mgg-ch-pill ${isAct ? 'active' : ''}" data-ch="${id}" type="button" style="${isAct ? `background:${c.color};` : ''}"><span class="ch-dot" style="background:${isAct ? '#fff' : c.color};"></span>${esc(c.label)}</button>`;
+    }).join('');
+    chNav.querySelectorAll('[data-ch]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCh = btn.dataset.ch;
+        renderAll();
+      });
+    });
+  }
+  function renderBody() {
+    const c = CHANNELS[activeCh];
+    subEl.textContent = `${c.label} · ${c.sub}`;
+    rtBar.classList.toggle('show', activeCh === 'roundtable');
+    rtAutoBtn.textContent = autoLoopOn ? '⏹ 자율 대화 멈추기' : '▶ 자율 대화';
+    rtAutoBtn.className = 'mgg-rt-btn ' + (autoLoopOn ? 'mgg-rt-stop' : 'mgg-rt-start');
+    sendEl.textContent = activeCh === 'pickle' ? '전달' : '전송';
+    sendEl.style.background = c.color;
+    inputEl.placeholder = activeCh === 'roundtable'
+      ? '주제 한 줄 던지면 5명이 알아서 회의해요!'
+      : `${c.name}에게 메시지 보내기...`;
 
-    if (tab === 'home') {
-      titleEl.textContent = '홈';
-      subEl.textContent = '누구한테 업무나 리서치를 맡길까요?';
-      agentRow.style.display = 'none';
-      formEl.style.display = 'none';
-      const allThreads = loadThreads();
-      bodyEl.innerHTML = Object.values(AGENTS).map(a => {
-        const list = allThreads[a.id] || [];
-        const preview = list.length ? list[list.length - 1].text.slice(0, 28) : a.desc;
-        const countBadge = list.length ? `<span style="font-size:10.5px;color:#52525b;background:#f4f4f5;padding:2px 7px;border-radius:999px;font-weight:700;">${list.length}</span>` : '';
-        return `
-        <button class="mgg-home-card" data-pick="${a.id}" type="button">
-          <div class="mgg-home-ico" style="background:${a.bg}">${a.ico}</div>
-          <div style="flex:1;min-width:0;">
-            <div class="mgg-home-name">${escHtml(a.label)} <span style="font-size:11px;color:#71717a;font-weight:600;">· ${escHtml(a.role)}</span> ${countBadge}</div>
-            <div class="mgg-home-desc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(preview)}</div>
+    const msgs = loadMsgs(activeCh);
+    if (!msgs.length) {
+      const chips = activeCh === 'roundtable'
+        ? ['오늘 넬스 월드 쇼츠 뭐 올릴까?', '무신사 연말 프로모션 기획 회의하자', '블로그 트래픽 올리는 전략 토론해줘']
+        : ['진행 상황 정리해줘', '오늘 우선순위 3개만 뽑아줘'];
+      bodyEl.innerHTML = `
+        <div class="mgg-sb-empty">
+          <div style="font-size:32px;">${activeCh === 'roundtable' ? '🤝' : (PALETTE[activeCh]?.ico || '💬')}</div>
+          <div style="font-size:14px;font-weight:800;color:#18181b;">${esc(c.name)}</div>
+          <div style="font-size:12px;">${esc(c.sub)}</div>
+          <div class="mgg-sb-chip-row">
+            ${chips.map(t => `<button class="mgg-sb-chip" data-quick="${esc(t)}" type="button">${esc(t)}</button>`).join('')}
           </div>
-          <span style="color:#a1a1aa;font-size:16px;">›</span>
-        </button>
+        </div>
       `;
-      }).join('');
-      bodyEl.querySelectorAll('[data-pick]').forEach(el => {
+      bodyEl.querySelectorAll('[data-quick]').forEach(el => {
         el.addEventListener('click', () => {
-          activeAgent = el.dataset.pick;
-          tab = 'chat';
-          started = true;
-          renderDock();
-          inputEl.focus();
+          inputEl.value = el.dataset.quick;
+          formEl.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
         });
       });
       return;
     }
 
-    if (tab === 'settings') {
-      titleEl.textContent = '설정';
-      subEl.textContent = 'AI 연결 상태 및 대화 관리';
-      agentRow.style.display = 'none';
-      formEl.style.display = 'none';
-      bodyEl.innerHTML = `
-        <div class="mgg-set-row"><span>🟠 Claude (기획·원고)</span><span class="${aiStatus.anthropic ? 'mgg-pill-ok' : 'mgg-pill-wait'}">${aiStatus.anthropic ? '연결됨' : '미연결'}</span></div>
-        <div class="mgg-set-row"><span>🔵 Gemini (실시간 리서치)</span><span class="${aiStatus.gemini ? 'mgg-pill-ok' : 'mgg-pill-wait'}">${aiStatus.gemini ? '연결됨' : '미연결'}</span></div>
-        <div class="mgg-set-row"><span>🟣 OpenAI GPT (4o-mini)</span><span class="${aiStatus.openai ? 'mgg-pill-ok' : 'mgg-pill-wait'}">${aiStatus.openai ? '연결됨' : '미연결'}</span></div>
-        <div class="mgg-set-row"><span>🩷 Muse</span><span class="mgg-pill-ok">자동 연동</span></div>
-        <div class="mgg-set-row"><span>🥒 피클 (실제 실행)</span><span class="mgg-pill-ok">5분 자동 확인</span></div>
-        <div style="font-size:11.5px;color:#71717a;line-height:1.45;background:#fafafa;border:1px solid #f1f1f4;border-radius:12px;padding:10px 12px;margin-top:12px;">
-          💾 각 AI별 대화는 <b>mgg-hq 서버</b>에 따로 저장돼 맥북·아이패드·폰에서 이어 볼 수 있어요. (claude.ai·chatgpt.com 웹 계정 채팅 내역과는 별도예요.)
-        </div>
-        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <button class="mgg-dock-cta" id="mgg-dock-open-keys" type="button" style="width:100%;">AI 키 설정 열기</button>
-          <button id="mgg-dock-clear" type="button" style="width:100%;padding:10px;border-radius:999px;border:1px solid #e4e4e7;background:#fff;color:#52525b;font-weight:600;font-size:12.5px;cursor:pointer;">전체 대화 기록 비우기</button>
-        </div>
-      `;
-      const kbtn = document.getElementById('mgg-dock-open-keys');
-      if (kbtn) kbtn.addEventListener('click', () => {
-        const navBtn = document.getElementById('ai-modal-open');
-        if (navBtn) navBtn.click();
-      });
-      const cbtn = document.getElementById('mgg-dock-clear');
-      if (cbtn) cbtn.addEventListener('click', () => {
-        localStorage.removeItem(STORE_KEY);
-        fetch('/api/dock-history', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'clear' })
-        }).catch(() => {});
-        started = false;
-        renderDock();
-      });
-      return;
-    }
-
-    // CHAT TAB
-    titleEl.textContent = '대화';
-    subEl.textContent = `${ag.ico} ${ag.label} · ${ag.desc}`;
-    agentRow.style.display = 'flex';
-    agentRow.innerHTML = Object.values(AGENTS).map(a => {
-      const dotCls = (a.id === 'gpt' && !aiStatus.openai) ? 'mgg-agent-dot wait' : 'mgg-agent-dot';
-      return `<button class="mgg-agent-pill ${a.id === activeAgent ? 'active' : ''}" data-ag="${a.id}" type="button"><span class="${dotCls}"></span>${escHtml(a.name)}</button>`;
-    }).join('');
-    agentRow.querySelectorAll('[data-ag]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeAgent = btn.dataset.ag;
-        started = true;
-        renderDock();
-      });
-    });
-
-    const msgs = loadMsgs();
-    if (!started && msgs.length === 0) {
-      formEl.style.display = 'none';
-      bodyEl.innerHTML = `
-        <div class="mgg-dock-empty">
-          <div class="mgg-dock-empty-ico">💬</div>
-          <div style="font-size:14px;font-weight:600;color:#71717a;">대화를 시작해보세요</div>
-          <button class="mgg-dock-cta" id="mgg-dock-start" type="button">새 문의하기 ▸</button>
-        </div>
-      `;
-      const sbtn = document.getElementById('mgg-dock-start');
-      if (sbtn) sbtn.addEventListener('click', () => { started = true; renderDock(); inputEl.focus(); });
-      return;
-    }
-
-    formEl.style.display = 'flex';
-    inputEl.placeholder = `${ag.name}에게 업무나 리서치 지시하기...`;
-    sendEl.textContent = activeAgent === 'pickle' ? '전달' : '전송';
-    sendEl.classList.toggle('pk', activeAgent === 'pickle');
-
-    bodyEl.innerHTML = `<div class="mgg-dock-msgs" id="mgg-dock-msgs">` + (
-      msgs.length
-        ? msgs.map(m => `
-            <div class="mgg-dm ${m.who}">
-              <div class="mgg-dm-meta">${escHtml(m.who === 'me' ? '민진님' : m.name)} · ${hhmm(m.ts)}</div>
-              <div class="mgg-dm-bub">${escHtml(m.text)}</div>
+    bodyEl.innerHTML = msgs.map(m => {
+      const st = styleOfMsg(m);
+      const isMe = m.who === 'me';
+      return `
+        <div class="mgg-sb-msg ${isMe ? 'me' : 'ai'}">
+          <div class="mgg-sb-ava" style="background:${st.avaBg};color:${isMe ? '#fff' : st.text};">${esc(st.ico)}</div>
+          <div class="mgg-sb-col">
+            <div class="mgg-sb-meta" style="color:${isMe ? '#1d4ed8' : st.text};">
+              <span>${esc(isMe ? '민진 대표님' : (m.name || st.name))}</span>
+              ${!isMe && st.role ? `<span class="mgg-sb-role">${esc(st.role)}</span>` : ''}
+              <span class="mgg-sb-time">${hhmm(m.ts)}</span>
             </div>
-          `).join('')
-        : `<div class="mgg-dm ai"><div class="mgg-dm-meta">${escHtml(ag.name)}</div><div class="mgg-dm-bub">안녕하세요 대표님! "${escHtml(ag.role)}" 담당이에요. 바로 말씀해 주세요 😊</div></div>`
-    ) + `</div>`;
+            <div class="mgg-sb-bub" style="${isMe ? '' : `background:${st.bg};border-left-color:${st.border};color:#18181b;`}">${esc(m.text)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
     bodyEl.scrollTop = bodyEl.scrollHeight;
+  }
+  function renderAll() { renderChannels(); renderKeyDots(); renderBody(); }
+
+  function stopAutoLoop() {
+    autoLoopOn = false;
+    autoRoundCount = 0;
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    rtStatus.textContent = '일시정지됨';
+    renderBody();
+  }
+
+  async function runRoundtable(topic, continueMode) {
+    if (busy) return;
+    busy = true;
+    rtStatus.textContent = continueMode ? `자율 토론 ${autoRoundCount + 1}라운드 중…` : '5명 회의 중…';
+    const typing = document.createElement('div');
+    typing.className = 'mgg-sb-msg ai';
+    typing.innerHTML = `<div class="mgg-sb-ava" style="background:#fef9c3;">🤝</div><div class="mgg-sb-col"><div class="mgg-sb-meta" style="color:#a16207;">5AI 회의실</div><div class="mgg-sb-bub" style="background:#fefce8;border-left-color:#eab308;">듀엣·닷츠·제미나이·뮤즈·피클이 서로 말 받아치는 중…</div></div>`;
+    bodyEl.appendChild(typing);
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+
+    try {
+      const r = await fetch('/api/roundtable', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: topic || '', continue_mode: !!continueMode, round_num: autoRoundCount })
+      });
+      const d = await r.json();
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
+      if (r.ok && d && Array.isArray(d.replies)) {
+        autoRoundCount += 1;
+        for (let i = 0; i < d.replies.length; i++) {
+          const rep = d.replies[i];
+          const latest = loadMsgs('roundtable');
+          if (!latest.some(x => x.id === rep.id)) {
+            latest.push(rep);
+            saveThread('roundtable', latest);
+          }
+          if (activeCh === 'roundtable') renderBody();
+          await new Promise(res => setTimeout(res, 260));
+        }
+        rtStatus.textContent = `${autoRoundCount}라운드 완료`;
+      } else {
+        stopAutoLoop();
+        const latest = loadMsgs('roundtable');
+        latest.push({ id: 'rte-' + Date.now(), who: 'ai', agent: 'roundtable', member: 'pickle', name: '🥒 피클', text: (d && d.message) || '회의를 열지 못했어요.', ts: Date.now() });
+        saveThread('roundtable', latest);
+        renderBody();
+      }
+    } catch {
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
+      stopAutoLoop();
+      rtStatus.textContent = '연결 오류';
+    }
+    busy = false;
+    if (autoLoopOn && autoRoundCount < 6) {
+      rtStatus.textContent = `다음 자율 라운드 준비 중 (${autoRoundCount}/6)…`;
+      autoTimer = setTimeout(() => { if (autoLoopOn) runRoundtable('', true); }, 2000);
+    } else if (autoLoopOn) {
+      stopAutoLoop();
+      rtStatus.textContent = '6라운드 완료 (자동 정지)';
+    }
   }
 
   formEl.addEventListener('submit', async (e) => {
@@ -3767,141 +3827,93 @@
     const text = inputEl.value.trim();
     if (!text) return;
     inputEl.value = '';
-    started = true;
-    const ag = AGENTS[activeAgent];
-    const msgs = loadMsgs(ag.id);
-    msgs.push({ id: 'u-' + Date.now(), who: 'me', agent: ag.id, name: '민진님', text, ts: Date.now() });
-    saveThread(ag.id, msgs);
-    renderDock();
+    const ch = CHANNELS[activeCh];
+    const msgs = loadMsgs(activeCh);
+    msgs.push({ id: 'u-' + Date.now(), who: 'me', agent: activeCh, name: '민진 대표님', text, ts: Date.now() });
+    saveThread(activeCh, msgs);
+    renderBody();
 
-    if (ag.id === 'roundtable') {
-      const msgsBoxRt = document.getElementById('mgg-dock-msgs');
-      let typingRt = null;
-      if (msgsBoxRt) {
-        typingRt = document.createElement('div');
-        typingRt.className = 'mgg-dm ai';
-        typingRt.innerHTML = `<div class="mgg-dm-meta">🤝 5AI 회의실</div><div class="mgg-dm-bub" style="opacity:.72;">듀엣·닷츠·제미나이·뮤즈·피클이 서로 회의 중… 💬</div>`;
-        msgsBoxRt.appendChild(typingRt);
-        bodyEl.scrollTop = bodyEl.scrollHeight;
-      }
-      try {
-        const r = await fetch('/api/roundtable', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text })
-        });
-        const d = await r.json();
-        if (typingRt && typingRt.parentNode) typingRt.parentNode.removeChild(typingRt);
-        if (r.ok && d && Array.isArray(d.replies)) {
-          const curList = loadMsgs('roundtable');
-          d.replies.forEach((rep, i) => {
-            setTimeout(() => {
-              const latest = loadMsgs('roundtable');
-              if (!latest.some(x => x.id === rep.id)) {
-                latest.push(rep);
-                saveThread('roundtable', latest);
-              }
-              if (tab === 'chat' && activeAgent === 'roundtable') renderDock();
-            }, i * 320);
-          });
-        } else {
-          const updated = loadMsgs('roundtable');
-          updated.push({ id: 'rte-' + Date.now(), who: 'ai', agent: 'roundtable', name: '🤝 회의실', text: (d && d.message) || '회의를 열지 못했어요. AI 키 연결 상태를 확인해 주세요.', ts: Date.now() });
-          saveThread('roundtable', updated);
-          renderDock();
-        }
-      } catch {
-        if (typingRt && typingRt.parentNode) typingRt.parentNode.removeChild(typingRt);
-        const updated = loadMsgs('roundtable');
-        updated.push({ id: 'rte-' + Date.now(), who: 'ai', agent: 'roundtable', name: '🤝 회의실', text: '서버 연결이 잠시 지연됐어요. 다시 던져 주세요!', ts: Date.now() });
-        saveThread('roundtable', updated);
-        renderDock();
-      }
+    if (activeCh === 'roundtable') {
+      autoRoundCount = 0;
+      await runRoundtable(text, false);
       return;
     }
-
-    if (ag.id === 'pickle') {
+    if (activeCh === 'pickle') {
       try {
         const r = await fetch('/api/pickle-inbox', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ room: 'dock', roomName: '플로팅 채팅', message: text })
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ room: 'dock', roomName: '슬랙 사이드바', message: text })
         });
         const d = await r.json();
-        const updated = loadMsgs('pickle');
-        updated.push({
-          id: 'pa-' + Date.now(), who: 'ai', agent: 'pickle', name: '피클',
-          text: d && d.ok ? '피클 업무함에 전달했어요! 최대 5분 안에 확인해 실행하고 여기로 바로 답 드릴게요 🥒' : '전달 중 오류가 났어요. 다시 시도해 주세요.',
-          ts: Date.now()
-        });
-        saveThread('pickle', updated);
-      } catch {
-        const updated = loadMsgs('pickle');
-        updated.push({ id: 'pe-' + Date.now(), who: 'ai', agent: 'pickle', name: '피클', text: '연결 오류가 났어요. 잠시 후 다시 보내 주세요!', ts: Date.now() });
-        saveThread('pickle', updated);
-      }
-      renderDock();
+        const upd = loadMsgs('pickle');
+        upd.push({ id: 'pa-' + Date.now(), who: 'ai', agent: 'pickle', member: 'pickle', name: '🥒 피클', text: d && d.ok ? '피클 업무함에 접수했어요! 최대 5분 내 실행하고 바로 여기 답 드릴게요.' : '전달 오류', ts: Date.now() });
+        saveThread('pickle', upd);
+      } catch {}
+      renderBody();
       return;
     }
 
-    // Add typing bubble
-    const msgsBox = document.getElementById('mgg-dock-msgs');
-    let typing = null;
-    if (msgsBox) {
-      typing = document.createElement('div');
-      typing.className = 'mgg-dm ai';
-      typing.innerHTML = `<div class="mgg-dm-meta">${escHtml(ag.name)}</div><div class="mgg-dm-bub" style="opacity:.65;">${ag.research ? '실시간 검색·리서치 중… 🔍' : '답변 작성 중… ✍️'}</div>`;
-      msgsBox.appendChild(typing);
-      bodyEl.scrollTop = bodyEl.scrollHeight;
-    }
+    const typing = document.createElement('div');
+    typing.className = 'mgg-sb-msg ai';
+    const st = PALETTE[activeCh] || PALETTE.dots;
+    typing.innerHTML = `<div class="mgg-sb-ava" style="background:${st.avaBg};">${esc(st.ico)}</div><div class="mgg-sb-col"><div class="mgg-sb-bub" style="background:${st.bg};border-left-color:${st.border};opacity:.7;">작성 중…</div></div>`;
+    bodyEl.appendChild(typing);
+    bodyEl.scrollTop = bodyEl.scrollHeight;
 
     try {
-      const history = loadMsgs(ag.id).slice(-8).map(m => ({ who: m.who === 'me' ? 'minjin' : 'ai', text: m.text }));
+      const history = loadMsgs(activeCh).slice(-8).map(m => ({ who: m.who === 'me' ? 'minjin' : 'ai', text: m.text }));
       const r = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          room: 'dock-' + ag.id,
-          roomName: '플로팅 채팅 · ' + ag.label,
-          staffName: ag.name,
-          staffRole: ag.role,
-          provider: ag.provider,
-          research: ag.research,
-          context: '대표님이 우측 하단 채널톡형 플로팅 채팅창에서 직접 지시했습니다. 핵심부터 바로 쓸 수 있게 답하세요.',
-          history,
-          message: text
+          room: 'dock-' + activeCh, roomName: '사이드바 · ' + ch.name,
+          staffName: ch.name, staffRole: st.role, provider: ch.provider, research: ch.research,
+          context: '슬랙형 좌측 사이드바에서 민진 대표님이 직접 지시했습니다. 핵심부터 바로 답하세요.',
+          history, message: text
         })
       });
       const d = await r.json();
-      if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
-      const updated = loadMsgs(ag.id);
-      updated.push({
-        id: 'a-' + Date.now(), who: 'ai', agent: ag.id, name: ag.name,
-        text: (r.ok && d && d.reply) ? d.reply : (d && d.message) || '응답을 받지 못했어요. 잠시 후 다시 시도해 주세요.',
-        ts: Date.now()
-      });
-      saveThread(ag.id, updated);
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
+      const upd = loadMsgs(activeCh);
+      upd.push({ id: 'a-' + Date.now(), who: 'ai', agent: activeCh, member: activeCh, name: `${st.ico} ${ch.name}`, text: (r.ok && d && d.reply) ? d.reply : (d && d.message) || '응답 실패', ts: Date.now() });
+      saveThread(activeCh, upd);
     } catch {
-      if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
-      const updated = loadMsgs(ag.id);
-      updated.push({ id: 'e-' + Date.now(), who: 'ai', agent: ag.id, name: ag.name, text: '서버 연결이 잠시 지연됐어요. 다시 한 번 보내 주세요!', ts: Date.now() });
-      saveThread(ag.id, updated);
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
     }
-    renderDock();
+    renderBody();
   });
 
-  document.querySelectorAll('.mgg-dock-tab').forEach(btn => {
-    btn.addEventListener('click', () => { tab = btn.dataset.dtab; renderDock(); });
+  rtAutoBtn.addEventListener('click', () => {
+    if (autoLoopOn) { stopAutoLoop(); return; }
+    autoLoopOn = true;
+    autoRoundCount = 0;
+    renderBody();
+    runRoundtable('', true);
+  });
+  rtMoreBtn.addEventListener('click', () => { runRoundtable('', true); });
+
+  function setOpen(on) {
+    sb.classList.toggle('open', on);
+    document.body.classList.toggle('mgg-sb-open', on);
+    localStorage.setItem('mgg-sb-open', on ? '1' : '0');
+    if (on) { syncStatus(); syncFromServer(); syncPickleReplies(); renderAll(); }
+  }
+  toggleBtn.addEventListener('click', () => setOpen(true));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  document.getElementById('mgg-sb-keys-btn').addEventListener('click', () => {
+    const navBtn = document.getElementById('ai-modal-open');
+    if (navBtn) navBtn.click();
+  });
+  document.getElementById('mgg-sb-clear-btn').addEventListener('click', () => {
+    saveThread(activeCh, []);
+    fetch('/api/dock-history', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'clear', agent: activeCh }) }).catch(() => {});
+    renderBody();
   });
 
-  fab.addEventListener('click', () => {
-    const isOpen = panel.classList.toggle('open');
-    fabIco.textContent = isOpen ? '×' : '💬';
-    if (isOpen) { syncStatus(); syncThreadsFromServer(); syncDockPickleReplies(); renderDock(); }
-  });
-
-  syncThreadsFromServer();
-  setInterval(syncDockPickleReplies, 20000);
+  // Open by default on desktop just like Slack!
+  const savedOpen = localStorage.getItem('mgg-sb-open');
+  const shouldOpen = savedOpen === null ? (window.innerWidth > 980) : savedOpen === '1';
+  setOpen(shouldOpen);
+  setInterval(syncPickleReplies, 20000);
 })();
 </script>
 
