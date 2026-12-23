@@ -3576,7 +3576,7 @@
 </style>
 
 <button class="mgg-sb-toggle" id="mgg-sb-toggle" type="button">
-  <img src="/static/ava-pickle.png" alt="" style="width:20px;height:20px;border-radius:6px;object-fit:cover;">
+  <img src="/ava-pickle.png" alt="" style="width:20px;height:20px;border-radius:6px;object-fit:cover;">
   <span>mgg 팀 채팅</span>
 </button>
 
@@ -3638,23 +3638,23 @@
 <script>
 (() => {
   const MEMBERS = {
-    duet:   { img: '/static/ava-duet.png',   name: '듀엣',       role: '아이디어·카피', chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2' },
-    dots:   { img: '/static/ava-dots.png',   name: '닷츠',       role: '기획·구조',     chipBg: '#f2ecff', chipTx: '#6b47a8', ring: '#dfd3fb' },
-    gemini: { img: '/static/ava-gemini.png', name: '제미나이',   role: '트렌드·리서치', chipBg: '#e8f3ff', chipTx: '#2a6bb0', ring: '#cbe4fc' },
-    muse:   { img: '/static/ava-muse.png',   name: '뮤즈',       role: '영상·커머스',   chipBg: '#e6f8f1', chipTx: '#23785a', ring: '#c6eedf' },
-    pickle: { img: '/static/ava-pickle.png', name: '피클',       role: '실행·배포',     chipBg: '#eef8e6', chipTx: '#3c7a26', ring: '#d1ebc0' },
-    claude: { img: '/static/ava-duet.png',   name: 'Claude',     role: '기획·원고',     chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2' },
-    gpt:    { img: '/static/ava-dots.png',   name: 'GPT',        role: '전략·아이디어', chipBg: '#f2ecff', chipTx: '#6b47a8', ring: '#dfd3fb' },
+    duet:   { img: '/ava-duet.png',   name: '듀엣',       role: '아이디어·카피', chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2' },
+    dots:   { img: '/ava-dots.png',   name: '닷츠',       role: '기획·구조',     chipBg: '#f2ecff', chipTx: '#6b47a8', ring: '#dfd3fb' },
+    gemini: { img: '/ava-gemini.png', name: '제미나이',   role: '트렌드·리서치', chipBg: '#e8f3ff', chipTx: '#2a6bb0', ring: '#cbe4fc' },
+    muse:   { img: '/ava-muse.png',   name: '뮤즈',       role: '영상·커머스',   chipBg: '#e6f8f1', chipTx: '#23785a', ring: '#c6eedf' },
+    pickle: { img: '/ava-pickle.png', name: '피클',       role: '실행·배포',     chipBg: '#eef8e6', chipTx: '#3c7a26', ring: '#d1ebc0' },
+    claude: { img: '/ava-duet.png',   name: 'Claude',     role: '기획·원고',     chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2' },
+    gpt:    { img: '/ava-dots.png',   name: 'GPT',        role: '전략·아이디어', chipBg: '#f2ecff', chipTx: '#6b47a8', ring: '#dfd3fb' },
     me:     { img: '',                       name: '민진 대표님', role: '대표',          chipBg: '#eaf2ff', chipTx: '#2d5fb3', ring: '#d5e4ff' }
   };
 
   const CHANNELS = {
     roundtable: { id: 'roundtable', group: 'fav', label: '5ai-회의실', title: '# 5ai-회의실', sub: '듀엣 · 닷츠 · 제미나이 · 뮤즈 · 피클 자율 토론', hashColor: '#b99b44', provider: 'roundtable', research: false },
-    claude:     { id: 'claude',     group: 'dm',  label: 'Claude (듀엣)', title: 'Claude (듀엣)', sub: '원고 · 대본 · 카피 즉시 작성', img: '/static/ava-duet.png', provider: 'anthropic', research: false },
-    gemini:     { id: 'gemini',     group: 'dm',  label: '제미나이',      title: '제미나이',      sub: '실시간 웹 검색 · 트렌드 리서치', img: '/static/ava-gemini.png', provider: 'gemini', research: true },
-    gpt:        { id: 'gpt',        group: 'dm',  label: 'GPT (닷츠)',    title: 'GPT (닷츠)',    sub: '전략 · 기획 · gpt-4o-mini 실시간 연결', img: '/static/ava-dots.png', provider: 'openai', research: false },
-    muse:       { id: 'muse',       group: 'dm',  label: '뮤즈',          title: '뮤즈',          sub: '넬스 월드 · 커머스 · 매출 체크', img: '/static/ava-muse.png', provider: 'muse', research: false },
-    pickle:     { id: 'pickle',     group: 'dm',  label: '피클',          title: '피클',          sub: '실제 수정 · 배포 · 브라우저 (5분 확인)', img: '/static/ava-pickle.png', provider: 'pickle', research: false }
+    claude:     { id: 'claude',     group: 'dm',  label: 'Claude (듀엣)', title: 'Claude (듀엣)', sub: '원고 · 대본 · 카피 즉시 작성', img: '/ava-duet.png', provider: 'anthropic', research: false },
+    gemini:     { id: 'gemini',     group: 'dm',  label: '제미나이',      title: '제미나이',      sub: '실시간 웹 검색 · 트렌드 리서치', img: '/ava-gemini.png', provider: 'gemini', research: true },
+    gpt:        { id: 'gpt',        group: 'dm',  label: 'GPT (닷츠)',    title: 'GPT (닷츠)',    sub: '전략 · 기획 · gpt-4o-mini 실시간 연결', img: '/ava-dots.png', provider: 'openai', research: false },
+    muse:       { id: 'muse',       group: 'dm',  label: '뮤즈',          title: '뮤즈',          sub: '넬스 월드 · 커머스 · 매출 체크', img: '/ava-muse.png', provider: 'muse', research: false },
+    pickle:     { id: 'pickle',     group: 'dm',  label: '피클',          title: '피클',          sub: '실제 수정 · 배포 · 브라우저 (5분 확인)', img: '/ava-pickle.png', provider: 'pickle', research: false }
   };
   const CH_IDS = Object.keys(CHANNELS);
   const STORE_KEY = 'mgg-dock-threads-v2';
@@ -3834,7 +3834,7 @@
       const chips = activeCh === 'roundtable'
         ? ['오늘 넬스 월드 쇼츠 아이디어 토론해줘', '무신사 연말 프로모션 기획 회의하자', '블로그 트래픽 올리는 전략 같이 짜줘']
         : ['진행 상황 정리해줘', '오늘 우선순위 3개만 뽑아줘'];
-      const previewImg = c.img || '/static/ava-pickle.png';
+      const previewImg = c.img || '/ava-pickle.png';
       bodyEl.innerHTML = `
         <div class="mgg-empty">
           <img class="mgg-empty-img" src="${previewImg}" alt="">
@@ -3857,7 +3857,7 @@
     bodyEl.innerHTML = msgs.map(m => {
       const mem = memberOf(m);
       const isMe = m.who === 'me';
-      const displayName = isMe ? '민진 대표님' : String(m.name || mem.name).replace(/^[🎭🔴🔵🩷🥒🟠🟣]\s*/, '');
+      const displayName = isMe ? '민진 대표님' : String(m.name || mem.name).replace(/^[^\p{L}\p{N}]+/u, '').trim();
       const avaHtml = mem.img
         ? `<div class="mgg-ava-wrap" style="background:${mem.chipBg};border-color:${mem.ring};"><img class="mgg-ava-img" src="${mem.img}" alt="${esc(displayName)}"></div>`
         : `<div class="mgg-ava-wrap" style="background:${mem.chipBg};border-color:${mem.ring};color:${mem.chipTx};">민</div>`;
@@ -3893,7 +3893,7 @@
     rtStatus.textContent = continueMode ? `자율 토론 ${autoRoundCount + 1}라운드 중…` : '5명 회의 중…';
     const typing = document.createElement('div');
     typing.className = 'mgg-row ai';
-    typing.innerHTML = `<div class="mgg-ava-wrap" style="background:#f8f6ec;border-color:#ede8d2;"><img class="mgg-ava-img" src="/static/ava-duet.png" alt=""></div><div class="mgg-col"><div class="mgg-meta"><span class="mgg-name">5AI 회의실</span></div><div class="mgg-text" style="color:#8c8679;">듀엣 · 닷츠 · 제미나이 · 뮤즈 · 피클이 서로 말 받아치는 중…</div></div>`;
+    typing.innerHTML = `<div class="mgg-ava-wrap" style="background:#f8f6ec;border-color:#ede8d2;"><img class="mgg-ava-img" src="/ava-duet.png" alt=""></div><div class="mgg-col"><div class="mgg-meta"><span class="mgg-name">5AI 회의실</span></div><div class="mgg-text" style="color:#8c8679;">듀엣 · 닷츠 · 제미나이 · 뮤즈 · 피클이 서로 말 받아치는 중…</div></div>`;
     bodyEl.appendChild(typing);
     bodyEl.scrollTop = bodyEl.scrollHeight;
 
@@ -3973,7 +3973,7 @@
     const mem = MEMBERS[activeCh] || MEMBERS.dots;
     const typing = document.createElement('div');
     typing.className = 'mgg-row ai';
-    typing.innerHTML = `<div class="mgg-ava-wrap" style="background:${mem.chipBg};border-color:${mem.ring};"><img class="mgg-ava-img" src="${mem.img || '/static/ava-pickle.png'}" alt=""></div><div class="mgg-col"><div class="mgg-meta"><span class="mgg-name">${esc(mem.name)}</span></div><div class="mgg-text" style="color:#8c8679;">작성 중…</div></div>`;
+    typing.innerHTML = `<div class="mgg-ava-wrap" style="background:${mem.chipBg};border-color:${mem.ring};"><img class="mgg-ava-img" src="${mem.img || '/ava-pickle.png'}" alt=""></div><div class="mgg-col"><div class="mgg-meta"><span class="mgg-name">${esc(mem.name)}</span></div><div class="mgg-text" style="color:#8c8679;">작성 중…</div></div>`;
     bodyEl.appendChild(typing);
     bodyEl.scrollTop = bodyEl.scrollHeight;
 
