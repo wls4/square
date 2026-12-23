@@ -3516,6 +3516,7 @@
 <script>
 (() => {
   const AGENTS = {
+    roundtable: { id: 'roundtable', name: '5AI 회의', label: '5AI 회의실', role: '듀엣·닷츠·제미나이·뮤즈·피클', ico: '🤝', bg: '#fef9c3', provider: 'roundtable', research: false, desc: '5명이 서로 말 받아치며 회의해요!' },
     claude: { id: 'claude', name: 'Claude', label: 'Claude', role: '기획 · 원고 · 코드', ico: '🟠', bg: '#ffedd5', provider: 'anthropic', research: false, desc: '원고·대본·카피·분석 즉시 작성' },
     gemini: { id: 'gemini', name: 'Gemini', label: 'Gemini 리서치', role: '실시간 웹 리서치', ico: '🔵', bg: '#dbeafe', provider: 'gemini', research: true, desc: '최신 정보 검색 · 트렌드 · 출처 요약' },
     gpt:    { id: 'gpt',    name: 'GPT',    label: 'GPT',    role: '전략 · 아이디어', ico: '🟣', bg: '#ede9fe', provider: 'openai', research: false, desc: '실제 OpenAI GPT-4o-mini 즉시 연결' },
@@ -3542,7 +3543,7 @@
   const sendEl = document.getElementById('mgg-dock-send');
 
   function emptyThreads() {
-    return { claude: [], gemini: [], gpt: [], muse: [], pickle: [] };
+    return { roundtable: [], claude: [], gemini: [], gpt: [], muse: [], pickle: [] };
   }
   function loadThreads() {
     let base = emptyThreads();
@@ -3772,6 +3773,52 @@
     msgs.push({ id: 'u-' + Date.now(), who: 'me', agent: ag.id, name: '민진님', text, ts: Date.now() });
     saveThread(ag.id, msgs);
     renderDock();
+
+    if (ag.id === 'roundtable') {
+      const msgsBoxRt = document.getElementById('mgg-dock-msgs');
+      let typingRt = null;
+      if (msgsBoxRt) {
+        typingRt = document.createElement('div');
+        typingRt.className = 'mgg-dm ai';
+        typingRt.innerHTML = `<div class="mgg-dm-meta">🤝 5AI 회의실</div><div class="mgg-dm-bub" style="opacity:.72;">듀엣·닷츠·제미나이·뮤즈·피클이 서로 회의 중… 💬</div>`;
+        msgsBoxRt.appendChild(typingRt);
+        bodyEl.scrollTop = bodyEl.scrollHeight;
+      }
+      try {
+        const r = await fetch('/api/roundtable', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const d = await r.json();
+        if (typingRt && typingRt.parentNode) typingRt.parentNode.removeChild(typingRt);
+        if (r.ok && d && Array.isArray(d.replies)) {
+          const curList = loadMsgs('roundtable');
+          d.replies.forEach((rep, i) => {
+            setTimeout(() => {
+              const latest = loadMsgs('roundtable');
+              if (!latest.some(x => x.id === rep.id)) {
+                latest.push(rep);
+                saveThread('roundtable', latest);
+              }
+              if (tab === 'chat' && activeAgent === 'roundtable') renderDock();
+            }, i * 320);
+          });
+        } else {
+          const updated = loadMsgs('roundtable');
+          updated.push({ id: 'rte-' + Date.now(), who: 'ai', agent: 'roundtable', name: '🤝 회의실', text: (d && d.message) || '회의를 열지 못했어요. AI 키 연결 상태를 확인해 주세요.', ts: Date.now() });
+          saveThread('roundtable', updated);
+          renderDock();
+        }
+      } catch {
+        if (typingRt && typingRt.parentNode) typingRt.parentNode.removeChild(typingRt);
+        const updated = loadMsgs('roundtable');
+        updated.push({ id: 'rte-' + Date.now(), who: 'ai', agent: 'roundtable', name: '🤝 회의실', text: '서버 연결이 잠시 지연됐어요. 다시 던져 주세요!', ts: Date.now() });
+        saveThread('roundtable', updated);
+        renderDock();
+      }
+      return;
+    }
 
     if (ag.id === 'pickle') {
       try {
