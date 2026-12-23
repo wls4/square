@@ -2365,18 +2365,18 @@
     if (view === 'hq') {
       navEl.style.display = 'none';
       const rooms = [
-        { id: 'ceo',  label: '🏢 대표실',   px: 50, py: 9,  hit: 'left:31%;top:10%;width:38%;height:26%;', pinX: 50, pinY: 22 },
-        { id: 'yt',   label: '🎬 유튜브팀', px: 22, py: 29, hit: 'left:7%;top:31%;width:39%;height:26%;',  pinX: 25, pinY: 42 },
-        { id: 'ig',   label: '📱 SNS·블로그', px: 78, py: 29, hit: 'left:54%;top:31%;width:39%;height:26%;', pinX: 74, pinY: 42 },
-        { id: 'cafe', label: '☕ 라운지',   px: 50, py: 44, hit: 'left:33%;top:46%;width:34%;height:23%;', pinX: 50, pinY: 56 },
-        { id: 'mr',   label: '🔎 시장조사', px: 22, py: 92, hit: 'left:7%;top:62%;width:39%;height:28%;',  pinX: 26, pinY: 74 },
-        { id: 'cm',   label: '🛍️ 커머스팀', px: 78, py: 92, hit: 'left:54%;top:62%;width:39%;height:28%;', pinX: 74, pinY: 74 }
+        { id: 'ceo',  label: '🏢 대표실',   px: 50, py: 8,  hit: 'left:30%;top:10%;width:40%;height:24%;', pinX: 50, pinY: 19 },
+        { id: 'yt',   label: '🎬 유튜브팀', px: 21, py: 28, hit: 'left:8%;top:29%;width:38%;height:26%;',  pinX: 27, pinY: 40 },
+        { id: 'ig',   label: '📱 SNS·블로그', px: 79, py: 28, hit: 'left:54%;top:29%;width:38%;height:26%;', pinX: 74, pinY: 40 },
+        { id: 'cafe', label: '☕ 라운지',   px: 50, py: 39, hit: 'left:34%;top:42%;width:32%;height:22%;', pinX: 50, pinY: 52 },
+        { id: 'mr',   label: '🔎 시장조사', px: 22, py: 93, hit: 'left:8%;top:58%;width:38%;height:30%;',  pinX: 27, pinY: 69 },
+        { id: 'cm',   label: '🛍️ 커머스팀', px: 78, py: 93, hit: 'left:54%;top:58%;width:38%;height:30%;', pinX: 73, pinY: 69 }
       ];
       const activeRoomMeta = rooms.find(r => r.id === activeHqRoom) || rooms[0];
       const pinColor = HQ_ROOMS[activeRoomMeta.id].stroke || '#e06d3a';
 
       stageEl.innerHTML = `
-        <img src="office-hq-v3.png" alt="mgg 6개 방 클레이 미니어처 캠퍼스 — 대표실, 유튜브팀, 인스타팀, 카페 라운지, 시장조사팀, 커머스팀">
+        <img src="office-hq-v4.png" alt="mgg 6개 방 건축 미니어처 아이소메트릭 캠퍼스 — 대표실, 유튜브팀, SNS·블로그, 카페 라운지, 시장조사팀, 커머스·엣시팀">
         <div class="pin-marker" style="left:${activeRoomMeta.pinX}%;top:${activeRoomMeta.pinY}%;" aria-hidden="true">
           <svg class="pin-cone" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M18 2C9.716 2 3 8.716 3 17C3 28.2 18 44 18 44C18 44 33 28.2 33 17C33 8.716 26.284 2 18 2Z" fill="${pinColor}" stroke="#ffffff" stroke-width="2.6"/>
