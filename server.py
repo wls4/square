@@ -85,7 +85,7 @@ def _write_inbox(items):
     INBOX_FILE.write_text(json.dumps(items[-200:], ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-VALID_DOCK_AGENTS = ("claude", "gemini", "gpt", "muse", "pickle")
+VALID_DOCK_AGENTS = ("claude", "gemini", "gpt", "muse", "pickle", "roundtable")
 
 
 def _read_dock_history():
@@ -258,6 +258,92 @@ def save_dock_history():
         _write_dock_history(threads)
         return jsonify(ok=True, threads=threads)
     return jsonify(ok=False, error="invalid_payload"), 400
+
+
+ROUNDTABLE_MEMBERS = [
+    {"id": "duet", "name": "듀엣", "ico": "🎭", "role": "아이디어·카피·감성 담당", "prefer": "anthropic"},
+    {"id": "dots", "name": "닷츠", "ico": "🔴", "role": "기획·구조·핵심정리 담당", "prefer": "openai"},
+    {"id": "gemini", "name": "제미나이", "ico": "🔵", "role": "트렌드·리서치·데이터 담당", "prefer": "gemini"},
+    {"id": "muse", "name": "뮤즈", "ico": "🩷", "role": "영상·넬스월드·커머스 담당", "prefer": "muse"},
+    {"id": "pickle", "name": "피클", "ico": "🥒", "role": "실제실행·배포·일정 담당", "prefer": "openai"},
+]
+
+
+@app.post("/api/roundtable")
+def roundtable_chat():
+    import time as _t
+    data = request.get_json(silent=True) or {}
+    topic = str(data.get("message", "")).strip()[:800]
+    if not topic:
+        return jsonify(ok=False, error="empty_message"), 400
+
+    keys = _get_keys()
+    available = [k for k in ("openai", "anthropic", "gemini", "muse") if keys.get(k)]
+    if not available:
+        return jsonify(
+            ok=False,
+            error="missing_key",
+            message="최소 1개 이상의 AI 키(Claude/Gemini/OpenAI)가 연결돼 있어야 5AI 회의가 열려요!",
+        ), 503
+
+    transcript = []
+    replies = []
+    base_ts = int(_t.time() * 1000)
+
+    for idx, m in enumerate(ROUNDTABLE_MEMBERS):
+        provider = m["prefer"] if m["prefer"] in available else available[idx % len(available)]
+        prior_text = "\n".join(f"- {t['name']}: {t['text']}" for t in transcript) or "(아직 발언 없음 — 먼저 운을 떼 주세요)"
+        sys_prompt = (
+            f"너는 'mgg' 회사의 5AI 회의실 멤버 '{m['name']}' ({m['role']})야.\n"
+            "같이 회의 중인 동료: 듀엣(아이디어·카피), 닷츠(기획·구조), 제미나이(트렌드·리서치), 뮤즈(영상·넬스월드·커머스), 피클(실제 실행·일정).\n"
+            "규칙:\n"
+            "1. 소민진 대표님이 던진 주제에 대해 **앞선 동료들의 이름을 불러 반응하며** 2~3문장으로 짧고 생동감 있게 대화해!\n"
+            "2. 너무 딱딱한 보고서 말투 말고 실제 팀 채팅처럼 티키타카해. 중복 없이 네 역할 관점으로 한 걸음 더 밀어붙여.\n"
+            "3. JSON 말고 순수 한국어 대사만 출력해."
+        )
+        user_prompt = f"[대표님 주제]\n{topic}\n\n[지금까지 나온 대화]\n{prior_text}\n\n이제 {m['name']} 차례예요. 앞사람 말을 받아쳐서 짧게 답하세요."
+        try:
+            if provider == "anthropic":
+                raw = _call_anthropic(keys["anthropic"], sys_prompt, user_prompt, [])
+            elif provider == "openai":
+                raw = _call_openai(keys["openai"], sys_prompt, user_prompt, [])
+            elif provider == "muse":
+                raw = _call_muse(keys["muse"], sys_prompt, user_prompt, [])
+            else:
+                raw = _call_gemini(keys["gemini"], sys_prompt, user_prompt, [], research=(m["id"] == "gemini"))
+            text = raw.strip().strip('"')
+        except Exception as exc:
+            text = f"(잠시 응답 지연됐어요: {str(exc)[:60]})"
+
+        entry = {
+            "id": f"rt-{base_ts}-{m['id']}",
+            "who": "ai",
+            "agent": "roundtable",
+            "member": m["id"],
+            "name": f"{m['ico']} {m['name']}",
+            "provider": provider,
+            "text": text,
+            "ts": base_ts + (idx + 1) * 800,
+        }
+        transcript.append({"name": m["name"], "text": text})
+        replies.append(entry)
+
+    # Persist into dock_history roundtable thread
+    threads = _read_dock_history()
+    cur = threads.get("roundtable") or []
+    cur.append({
+        "id": f"rt-u-{base_ts}",
+        "who": "me",
+        "agent": "roundtable",
+        "name": "민진님",
+        "text": topic,
+        "ts": base_ts,
+    })
+    cur.extend(replies)
+    threads["roundtable"] = cur[-100:]
+    _write_dock_history(threads)
+
+    return jsonify(ok=True, replies=replies)
 
 
 def _call_anthropic(api_key, system_prompt, user_msg, history):
