@@ -3124,25 +3124,52 @@
     }
   }
 
+  /* Dynamic Korea (Asia/Seoul) Date Helper — always reflects today automatically */
+  function getKstNow() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul',
+      year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short'
+    }).formatToParts(new Date());
+    const map = {};
+    parts.forEach(p => { map[p.type] = p.value; });
+    const y = Number(map.year), m = Number(map.month), d = Number(map.day);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+    const dowIdx = dt.getUTCDay();
+    const key = `${map.year}-${map.month}-${map.day}`;
+    // Monday-based week start
+    const diffToMon = dowIdx === 0 ? -6 : 1 - dowIdx;
+    const mon = new Date(Date.UTC(y, m - 1, d + diffToMon));
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
+      const wd = new Date(mon.getTime() + i * 86400000);
+      const wy = wd.getUTCFullYear();
+      const wm = String(wd.getUTCMonth() + 1).padStart(2, '0');
+      const wdd = String(wd.getUTCDate()).padStart(2, '0');
+      const wKey = `${wy}-${wm}-${wdd}`;
+      return {
+        key: wKey,
+        month: wd.getUTCMonth() + 1,
+        dow: dowNames[wd.getUTCDay()],
+        num: String(wd.getUTCDate()),
+        isToday: wKey === key
+      };
+    });
+    const weekOfMonth = Math.ceil(d / 7);
+    return { y, m, d, dow: dowNames[dowIdx], key, label: `${m}/${d}(${dowNames[dowIdx]})`, weekLabel: `${m}월 ${weekOfMonth}주차`, weekDays };
+  }
+  const KST_TODAY = getKstNow();
+
   /* Shared All-Team Daily Tasks & Weekly Calendar */
   const DAILY_SEED = [
     { id: 'd-1', text: 'Snowman 유튜브 스튜디오 로그인·업로드', tag: '넬스 월드', color: '#5856A8', done: false },
-    { id: 'd-2', text: '19:00 슬롯 확정 (블루퍼 릴 vs 춤 스토리)', tag: '넬스 월드', color: '#5856A8', done: false },
-    { id: 'd-3', text: '블루퍼 릴 BGM · 웃음소리 청취 확인', tag: '제작', color: '#B04868', done: false },
+    { id: 'd-2', text: '19:00 슬롯 확정 ($1 vs $1M Christmas House)', tag: '넬스 월드', color: '#5856A8', done: false },
+    { id: 'd-3', text: '인스타 카드뉴스 자동발행 스케줄 점검', tag: '카드뉴스', color: '#C46D48', done: false },
     { id: 'd-4', text: '슈틸루스터 인스타 리뉴얼 UI 시안 검토', tag: '인스타', color: '#6652A8', done: false },
     { id: 'd-5', text: '스마트스토어 · 무신사 목표 현황 점검', tag: '커머스', color: '#3A739C', done: false },
-    { id: 'd-6', text: '21:00 치이카와샵 용산점 방문 (20:50 대기)', tag: '개인', color: '#8A6A46', done: false }
+    { id: 'd-6', text: '엣시(Etsy) 디지털 상품 1차 리스팅 후보 정리', tag: '엣시', color: '#E06D3A', done: false }
   ];
 
-  const WEEK_DAYS = [
-    { key: '2026-12-21', dow: '월', num: '21', isToday: false },
-    { key: '2026-12-22', dow: '화', num: '22', isToday: true  },
-    { key: '2026-12-23', dow: '수', num: '23', isToday: false },
-    { key: '2026-12-24', dow: '목', num: '24', isToday: false },
-    { key: '2026-12-25', dow: '금', num: '25', isToday: false },
-    { key: '2026-12-26', dow: '토', num: '26', isToday: false },
-    { key: '2026-12-27', dow: '일', num: '27', isToday: false }
-  ];
+  const WEEK_DAYS = KST_TODAY.weekDays;
 
   const WEEK_EVENTS_SEED = {
     '2026-12-21': [
@@ -3175,8 +3202,8 @@
     ]
   };
 
-  let selectedDay = sessionStorage.getItem('mgg-v6-day') || '2026-12-22';
-  if (!WEEK_DAYS.some(d => d.key === selectedDay)) selectedDay = '2026-12-22';
+  let selectedDay = sessionStorage.getItem('mgg-v6-day') || KST_TODAY.key;
+  if (!WEEK_DAYS.some(d => d.key === selectedDay)) selectedDay = KST_TODAY.key;
 
   function getDailyItems() {
     const base = DAILY_SEED.map(d => ({
@@ -3264,7 +3291,7 @@
       <div class="cal-card">
         <div class="cal-head">
           <h2 class="cal-title">✅ 오늘의 일일 업무</h2>
-          <span class="cal-sub">12/22(화) · ${dailyDone}/${daily.length} 완료</span>
+          <span class="cal-sub">${KST_TODAY.label} · ${dailyDone}/${daily.length} 완료</span>
         </div>
         <div class="daily-list">${dailyHtml}</div>
         <form class="add-form" id="daily-add-form">
@@ -3276,14 +3303,14 @@
       <div class="cal-card">
         <div class="cal-head">
           <h2 class="cal-title">📅 공유 주간 캘린더</h2>
-          <span class="cal-sub">전 팀 공통 · 12월 4주차</span>
+          <span class="cal-sub">전 팀 공통 · ${KST_TODAY.weekLabel}</span>
         </div>
         <div class="week-strip">${dayStripHtml}</div>
-        <div class="sec-label" style="margin:2px 0 0;">12/${dayMeta.num}(${dayMeta.dow}) ${dayMeta.isToday ? '· 오늘' : ''} 일정 (${evs.length}건)</div>
+        <div class="sec-label" style="margin:2px 0 0;">${dayMeta.month}/${dayMeta.num}(${dayMeta.dow}) ${dayMeta.isToday ? '· 오늘' : ''} 일정 (${evs.length}건)</div>
         <div class="event-list">${evHtml}</div>
         <form class="add-form" id="ev-add-form">
           <input class="add-input" id="ev-time-input" type="text" placeholder="시간" value="15:00" maxlength="5" style="flex:0 0 68px;text-align:center;">
-          <input class="add-input" id="ev-text-input" type="text" placeholder="12/${dayMeta.num} 공유 일정 추가..." maxlength="60" autocomplete="off">
+          <input class="add-input" id="ev-text-input" type="text" placeholder="${dayMeta.month}/${dayMeta.num} 공유 일정 추가..." maxlength="60" autocomplete="off">
           <button class="add-btn" style="background:#5856A8" type="submit">추가</button>
         </form>
       </div>
