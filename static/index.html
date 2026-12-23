@@ -1,0 +1,3861 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>mgg</title>
+<style>
+  :root {
+    --bg: #FBF5E8;
+    --surface: #FFFEFB;
+    --surface-soft: #F6EFE2;
+    --diorama-bg: #FBF3E4;
+    --ink: #342923;
+    --ink-muted: #7F7065;
+    --line: rgba(120, 96, 74, 0.14);
+    --track: #ECE2D2;
+    --shadow: 0 14px 34px rgba(78, 56, 38, 0.08), 0 2px 6px rgba(78, 56, 38, 0.04);
+    --shadow-sm: 0 6px 18px rgba(78, 56, 38, 0.055), 0 1px 3px rgba(78, 56, 38, 0.035);
+
+    /* Room accents matched to office-hq-v3.png */
+    --ceo: #8A6A46;
+    --ceo-soft: #F5E9D6;
+    --ceo-ink: #5E452A;
+
+    --yt: #B04868;
+    --yt-soft: #FAE2EA;
+    --yt-ink: #6E1E3A;
+
+    --ig: #6652A8;
+    --ig-soft: #ECE6FA;
+    --ig-ink: #402F77;
+
+    --mr: #2E7360;
+    --mr-soft: #DEF1EB;
+    --mr-ink: #1B4E40;
+
+    --cm: #3A739C;
+    --cm-soft: #E0EFFA;
+    --cm-ink: #1F4A6B;
+
+    --cafe: #9B643D;
+    --cafe-soft: #F6E6D8;
+    --cafe-ink: #683F22;
+
+    /* YouTube channels */
+    --pli: #B04868;
+    --pli-soft: #FAE4EB;
+    --pli-ink: #7A2340;
+
+    --nells: #5856A8;
+    --nells-soft: #E8E9FA;
+    --nells-ink: #36337A;
+
+    --xp-gold: #D98A1F;
+    --xp-gold-bg: #FFF1D6;
+
+    --font-display: 'Jua', 'Pretendard', system-ui, sans-serif;
+    --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #231E1B;
+      --surface: #2F2824;
+      --surface-soft: #3B322C;
+      --diorama-bg: #FBF3E4;
+      --ink: #F8F0E5;
+      --ink-muted: #CBBCAE;
+      --line: #4C4139;
+      --track: #423832;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.28);
+
+      --ceo-soft: #423526;
+      --ceo-ink: #F3DFC1;
+      --yt-soft: #4C2634;
+      --yt-ink: #FFC7D8;
+      --ig-soft: #332B4C;
+      --ig-ink: #DED4FF;
+      --mr-soft: #213C36;
+      --mr-ink: #B7EFE1;
+      --cm-soft: #22394A;
+      --cm-ink: #BFE1FA;
+      --cafe-soft: #443123;
+      --cafe-ink: #F5D5BC;
+      --pli-soft: #4E2735;
+      --pli-ink: #FFC8DA;
+      --nells-soft: #2E2C52;
+      --nells-ink: #D5D6FF;
+      --xp-gold-bg: #45351A;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: calc(44px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(900px 420px at 15% -6%, rgba(255, 228, 200, 0.55), transparent 60%),
+      radial-gradient(760px 380px at 88% 0%, rgba(232, 222, 250, 0.42), transparent 60%),
+      var(--bg);
+    letter-spacing: -0.015em;
+  }
+
+  .app {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 16px 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Game HUD top bar */
+  .hud {
+    background: rgba(255, 254, 251, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 15px 18px 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .brand-row h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .lv-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--xp-gold-bg);
+    border: 1.5px solid rgba(217, 138, 31, 0.42);
+    color: var(--xp-gold);
+    font-family: var(--font-display);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .hud-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .xp-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .xp-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .xp-track {
+    height: 12px;
+    border-radius: 999px;
+    background: var(--track);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .xp-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #E89F34, #D97A2F, #C95674);
+    transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Segmented 5-team mini progress strip */
+  .seg-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .seg-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--track);
+    overflow: hidden;
+  }
+
+  .seg-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.28s ease;
+  }
+
+  /* Main layout */
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  @media (min-width: 960px) {
+    .app {
+      padding: 24px 28px 0;
+      gap: 18px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      align-items: start;
+      gap: 20px;
+    }
+    .layout > .col:first-child {
+      position: sticky;
+      top: 18px;
+    }
+    .chat-box {
+      max-height: 460px;
+    }
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* Diorama card */
+  .diorama-card {
+    background: var(--diorama-bg);
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1.5px solid rgba(154, 132, 108, 0.2);
+    box-shadow: var(--shadow);
+  }
+
+  .stage-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 2px;
+    background: var(--diorama-bg);
+  }
+
+  .back-btn {
+    appearance: none;
+    border: 1.5px solid rgba(58, 45, 40, 0.14);
+    background: rgba(255, 253, 248, 0.96);
+    color: #3A2D28;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 6px 12px;
+    min-height: 36px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(72, 54, 42, 0.08);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .back-btn:active { transform: scale(0.95); }
+
+  .stage-crumb {
+    font-size: 13px;
+    font-weight: 700;
+    color: #6E5E52;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stage-crumb strong { color: #3A2D28; font-weight: 800; }
+
+  .diorama-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--diorama-bg);
+    user-select: none;
+  }
+
+  .diorama-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  .ring-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .ring-ellipse {
+    fill: none;
+    stroke-width: 5.5;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .ring-ellipse.active { opacity: 0.95; }
+
+  .room-hit {
+    position: absolute;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    border-radius: 50%;
+    z-index: 2;
+  }
+
+  .room-pill {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 253, 249, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #342923;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(72, 50, 34, 0.14);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    gap: 4px;
+    white-space: nowrap;
+    transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+    z-index: 4;
+  }
+
+  .room-pill:active { transform: translate(-50%, -50%) scale(0.93); }
+  .room-pill.is-active {
+    color: #FFFFFF;
+    transform: translate(-50%, -50%) scale(1.07);
+  }
+  .room-pill .pill-pct {
+    font-size: 11px;
+    font-weight: 800;
+    opacity: 0.78;
+  }
+
+  @media (max-width: 410px) {
+    .room-pill {
+      min-height: 30px;
+      padding: 0 8px;
+      font-size: 11.5px;
+    }
+    .room-pill::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
+  }
+
+  /* Quick selection grid under diorama */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .team-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .team-pill-btn {
+    appearance: none;
+    min-height: 52px;
+    padding: 7px 6px;
+    border-radius: 15px;
+    border: 2px solid transparent;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .team-pill-btn:active { transform: scale(0.96); }
+  .team-pill-btn.active {
+    color: var(--accent-ink, var(--ink));
+    background: var(--accent-soft, var(--surface-soft));
+    border-color: var(--accent-color, var(--line));
+  }
+
+  .btn-mini-track {
+    width: 78%;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--track);
+    overflow: hidden;
+  }
+
+  .btn-mini-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Detail Panel + Tabs */
+  .detail-card {
+    background: var(--surface);
+    border-radius: 22px;
+    padding: 15px;
+    border: 1.5px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+  }
+
+  .detail-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .detail-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .detail-sub {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .badge {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .panel-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+  }
+
+  .panel-tab {
+    appearance: none;
+    min-height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .panel-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(72, 54, 42, 0.1);
+  }
+
+  .sec-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    margin: 0 0 7px;
+  }
+
+  /* Quest cards with progress bars */
+  .quest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .quest-card {
+    border-radius: 16px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-soft);
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quest-card.is-done {
+    opacity: 0.78;
+    border-style: dashed;
+  }
+
+  .quest-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .quest-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .quest-card.is-done .quest-title {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+
+  .quest-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .quest-pct {
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .del-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .quest-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .quest-track {
+    flex: 1;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--track);
+    overflow: hidden;
+  }
+
+  .quest-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .quest-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .owner-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .step-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .step-btn {
+    appearance: none;
+    min-height: 30px;
+    padding: 0 9px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .step-btn:active { transform: scale(0.94); }
+  .step-btn.primary {
+    border: none;
+    color: #FFFFFF;
+  }
+
+  /* Add quest form */
+  .add-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .add-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+  }
+
+  .add-input::placeholder { color: var(--ink-muted); }
+
+  .add-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 14px;
+    border: none;
+    color: #FFFFFF;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .add-btn:active { transform: scale(0.95); }
+
+  /* Office Staff Chat */
+  .chat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 11px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+  }
+
+  .chat-msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .chat-msg.is-me {
+    flex-direction: row-reverse;
+  }
+
+  .chat-av {
+    position: relative;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: #FFFFFF;
+    box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.38), inset 0 -3px 6px rgba(0, 0, 0, 0.16), 0 4px 10px rgba(72, 52, 36, 0.15);
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+  }
+
+  .chat-av.is-ai::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #34D399;
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(16, 185, 129, 0.4);
+  }
+
+  .chat-body {
+    max-width: 80%;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .chat-msg.is-me .chat-body { align-items: flex-end; }
+
+  .chat-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding: 0 5px;
+  }
+
+  .chat-bubble {
+    padding: 10px 13px;
+    border-radius: 18px 18px 18px 5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 10px rgba(78, 56, 38, 0.045);
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.48;
+    word-break: break-word;
+    white-space: pre-line;
+  }
+
+  .chat-msg.is-me .chat-bubble {
+    border-radius: 18px 18px 5px 18px;
+    background: linear-gradient(135deg, #47362C, #322620);
+    color: #FFFDF8;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(52, 38, 30, 0.18);
+  }
+
+  .quick-cmds {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 9px 0 3px;
+    scrollbar-width: none;
+  }
+  .quick-cmds::-webkit-scrollbar { display: none; }
+
+  .quick-cmd {
+    flex: 0 0 auto;
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 32px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .quick-cmd:active { transform: scale(0.96); }
+
+  .chat-time {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    padding: 0 4px;
+  }
+
+  .chat-sender-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .sender-chip {
+    flex: 0 0 auto;
+    appearance: none;
+    border: 1.5px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 30px;
+  }
+
+  .sender-chip.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  /* Members */
+  .member-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .member-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .m-name { font-size: 13px; font-weight: 800; color: var(--ink); }
+  .m-role { font-size: 11.5px; color: var(--ink-muted); }
+
+  .memo-input {
+    width: 100%;
+    min-height: 76px;
+    resize: vertical;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  .memo-note {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  /* YouTube Hub jump cards */
+  .channel-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .jump-card {
+    appearance: none;
+    border-radius: 16px;
+    border: 2px solid var(--line);
+    background: var(--surface-soft);
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-body);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .jump-card:active { transform: scale(0.97); }
+  .jump-title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .jump-desc { font-size: 12px; color: var(--ink-muted); }
+  .hint-box {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1.5px dashed var(--line);
+    color: var(--ink-muted);
+    font-size: 13px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  /* Tiny celebration toast on 100% completion */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: #3A2D28;
+    color: #FFFDF8;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 40;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Shared bottom Daily Tasks & Weekly Calendar */
+  .shared-cal-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 2px;
+  }
+
+  @media (min-width: 900px) {
+    .shared-cal-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 16px;
+      align-items: start;
+    }
+  }
+
+  .cal-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 22px;
+    padding: 15px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .cal-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cal-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .cal-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .daily-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .daily-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border-radius: 13px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-soft);
+  }
+
+  .daily-row.done {
+    opacity: 0.68;
+    border-style: dashed;
+  }
+
+  .daily-btn {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: none;
+    border: none;
+    padding: 2px 0;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .daily-dot {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .daily-row.done .daily-label {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+
+  .daily-tag {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .day-btn {
+    appearance: none;
+    border: 1.5px solid var(--line);
+    background: var(--surface-soft);
+    border-radius: 13px;
+    padding: 7px 2px 6px;
+    min-height: 58px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-family: var(--font-body);
+    color: var(--ink);
+    transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .day-btn:active { transform: scale(0.95); }
+  .day-btn.is-today {
+    border-color: var(--yt);
+    background: var(--yt-soft);
+  }
+  .day-btn.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  .day-dow { font-size: 11px; font-weight: 700; opacity: 0.78; }
+  .day-num { font-family: var(--font-display); font-size: 16px; line-height: 1.1; }
+  .day-dots {
+    display: flex;
+    gap: 3px;
+    min-height: 5px;
+    align-items: center;
+  }
+  .day-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+
+  .event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .event-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    border-radius: 13px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+  }
+
+  .event-time {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 8px;
+    color: #fff;
+    min-width: 48px;
+    text-align: center;
+  }
+
+  .event-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .event-team {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* === Official-Homepage Cute Minimalist Skin (mgg-web) === */
+  :root {
+    --bg: #FCFCFA;
+    --surface: #FFFFFF;
+    --surface-soft: #F6F5F1;
+    --diorama-bg: #FBF6EC;
+    --ink: #1F1C19;
+    --ink-muted: #706B63;
+    --line: rgba(31, 28, 25, 0.09);
+    --track: #EFECE6;
+    --shadow: 0 18px 42px rgba(31, 28, 25, 0.065), 0 2px 8px rgba(31, 28, 25, 0.03);
+    --shadow-sm: 0 8px 24px rgba(31, 28, 25, 0.05), 0 1px 3px rgba(31, 28, 25, 0.025);
+  }
+  body {
+    background: #FCFCFA !important;
+    color: #1F1C19 !important;
+  }
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(252, 252, 250, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(31, 28, 25, 0.07);
+  }
+  .site-nav-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .site-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    color: #1F1C19;
+    text-decoration: none;
+  }
+  .site-logo-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #86CF6B, #59B15E);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(89, 177, 94, 0.28);
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-pill-btn {
+    appearance: none;
+    border: 1px solid rgba(31, 28, 25, 0.11);
+    background: #fff;
+    color: #1F1C19;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .nav-pill-btn:hover { background: #F5F4EF; }
+  .nav-pill-btn.live {
+    border-color: rgba(52, 211, 153, 0.45);
+    background: #ECFDF5;
+    color: #065F46;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #D1D5DB;
+  }
+  .status-dot.on { background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
+
+  /* Hero section */
+  .hero-wrap {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 36px 24px 18px;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #F4F8F0;
+    border: 1px solid rgba(89, 177, 94, 0.25);
+    color: #2F7A38;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+  .hero-title {
+    margin: 0 auto 10px;
+    max-width: 720px;
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: #1F1C19;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub {
+    margin: 0 auto 20px;
+    max-width: 540px;
+    font-size: 15.5px;
+    color: #706B63;
+    line-height: 1.55;
+  }
+  .hero-cta-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .hero-cta {
+    appearance: none;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.14s ease, box-shadow 0.18s ease;
+  }
+  .hero-cta.primary {
+    background: #1F1C19;
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(31, 28, 25, 0.18);
+  }
+  .hero-cta.secondary {
+    background: #fff;
+    color: #1F1C19;
+    border: 1px solid rgba(31, 28, 25, 0.12);
+  }
+  .hero-cta:active { transform: scale(0.97); }
+  .hero-img-card {
+    max-width: 900px;
+    margin: 0 auto;
+    border-radius: 32px;
+    overflow: hidden;
+    background: #FCFCFA;
+    border: 1px solid rgba(31, 28, 25, 0.06);
+    box-shadow: 0 22px 60px rgba(31, 28, 25, 0.06);
+  }
+  .hero-img-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Marquee ticker strip */
+  .ticker-shell {
+    overflow: hidden;
+    margin: 18px 0 6px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(31, 28, 25, 0.06);
+    border-bottom: 1px solid rgba(31, 28, 25, 0.06);
+    background: #FFFFFF;
+    white-space: nowrap;
+  }
+  .ticker-track {
+    display: inline-flex;
+    gap: 28px;
+    animation: mggTicker 28s linear infinite;
+    font-size: 14px;
+    font-weight: 800;
+    color: #3B3630;
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #F6F5F1;
+  }
+  @keyframes mggTicker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* AI Key Settings Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(20, 18, 16, 0.36);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border-radius: 26px;
+    padding: 22px 22px 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16);
+    border: 1px solid rgba(31, 28, 25, 0.08);
+  }
+  .modal-card h3 {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+  }
+  .modal-card p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: #706B63;
+    line-height: 1.5;
+  }
+  .modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .modal-field label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #342923;
+  }
+  .modal-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px solid #E4E0D8;
+    font-size: 13.5px;
+    outline: none;
+  }
+  .modal-field input:focus { border-color: #1F1C19; }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .provider-pill-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a class="site-logo" href="#workspace">
+      <span class="site-logo-dot">ㅍ</span>
+      <span>mgg</span>
+    </a>
+    <div class="nav-actions">
+      <button class="nav-pill-btn" type="button" onclick="document.getElementById('workspace').scrollIntoView({behavior:'smooth'})">오피스 보기</button>
+      <button class="nav-pill-btn" id="open-ai-modal" type="button">
+        <span class="status-dot" id="ai-status-dot"></span>
+        <span id="ai-status-label">AI 설정</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero-wrap">
+  <div class="hero-badge">🌱 소민진 대표님의 AI 크루 · 인텔 맥북 웹앱</div>
+  <h1 class="hero-title">지시하면 바로 일하는<br>귀여운 나만의 AI 본사</h1>
+  <p class="hero-sub">유튜브 · 인스타 · 블로그 · 시장조사 · 커머스까지.<br>팀을 클릭해 채팅하면 Claude와 Gemini가 바로 초안과 결과물을 가져와요.</p>
+  <div class="hero-cta-row">
+    <a class="hero-cta primary" href="#workspace">본사 오피스 들어가기 ↓</a>
+    <button class="hero-cta secondary" type="button" id="hero-ai-btn">⚙️ Claude · Gemini 연결</button>
+  </div>
+  <div class="hero-img-card">
+    <img src="hero-mascots.png" alt="mgg 귀여운 AI 팀 마스코트 캐릭터들">
+  </div>
+</header>
+
+<div class="ticker-shell" aria-hidden="true">
+  <div class="ticker-track">
+    <span class="ticker-item">🎬 유튜브 쇼츠 기획 · 제작</span>
+    <span class="ticker-item">✍️ 블로그 원고 자동 초안</span>
+    <span class="ticker-item">📸 인스타 카드뉴스 자동발행</span>
+    <span class="ticker-item">📈 조회수 · CTR 실시간 분석</span>
+    <span class="ticker-item">🛍️ 무신사 · 에이블리 MD</span>
+    <span class="ticker-item">🔍 시장조사 · 키워드 발굴</span>
+    <span class="ticker-item">🎬 유튜브 쇼츠 기획 · 제작</span>
+    <span class="ticker-item">✍️ 블로그 원고 자동 초안</span>
+    <span class="ticker-item">📸 인스타 카드뉴스 자동발행</span>
+    <span class="ticker-item">📈 조회수 · CTR 실시간 분석</span>
+    <span class="ticker-item">🛍️ 무신사 · 에이블리 MD</span>
+    <span class="ticker-item">🔍 시장조사 · 키워드 발굴</span>
+  </div>
+</div>
+
+<div id="workspace"></div>
+
+<div class="modal-backdrop" id="ai-modal">
+  <div class="modal-card">
+    <h3>⚙️ AI 직원 연결 설정</h3>
+    <p>입력하신 키는 <b>내 맥북 폴더(.local_keys.json)</b>에만 안전하게 저장되며, 채팅에 지시할 때마다 바로 답변·초안을 만들어 드려요.</p>
+    <div class="provider-pill-row" id="modal-status-pills"></div>
+    <div class="modal-field">
+      <label for="key-anthropic">Claude API Key (ANTHROPIC_API_KEY)</label>
+      <input id="key-anthropic" type="password" placeholder="sk-ant-...">
+    </div>
+    <div class="modal-field">
+      <label for="key-gemini">Gemini API Key (GEMINI_API_KEY)</label>
+      <input id="key-gemini" type="password" placeholder="AIza...">
+    </div>
+    <div class="modal-actions">
+      <button class="nav-pill-btn" type="button" id="close-ai-modal">닫기</button>
+      <button class="hero-cta primary" type="button" id="save-ai-keys" style="padding:9px 18px;font-size:13px;">저장하고 연결하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header class="hud" aria-label="mgg 회사 상태 HUD">
+    <div class="hud-top">
+      <div class="brand-row">
+        <h1>mgg</h1>
+        <span class="lv-badge" id="lv-badge">Lv.1</span>
+      </div>
+      <div class="hud-pills">
+        <span class="stat-pill" id="hud-done">완료 0/0</span>
+        <span class="stat-pill" id="hud-pct">진행 0%</span>
+        <span class="stat-pill" id="hud-staff">👥 12명</span>
+      </div>
+    </div>
+    <div class="xp-wrap">
+      <div class="xp-label-row">
+        <span>회사 성장 XP</span>
+        <span id="xp-text">0 / 100 XP</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="seg-bar" aria-label="5개 부서 진행률">
+      <div class="seg-track"><div class="seg-fill" id="seg-yt" style="background:var(--yt);width:0%"></div></div>
+      <div class="seg-track"><div class="seg-fill" id="seg-ig" style="background:var(--ig);width:0%"></div></div>
+      <div class="seg-track"><div class="seg-fill" id="seg-mr" style="background:var(--mr);width:0%"></div></div>
+      <div class="seg-track"><div class="seg-fill" id="seg-cm" style="background:var(--cm);width:0%"></div></div>
+      <div class="seg-track"><div class="seg-fill" id="seg-ceo" style="background:var(--ceo);width:0%"></div></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="col">
+      <section class="diorama-card" aria-label="mgg 캠퍼스 방 지도">
+        <div class="stage-nav" id="stage-nav" style="display:none;"></div>
+        <div class="diorama-stage" id="diorama-stage"></div>
+      </section>
+
+      <div class="team-grid" id="quick-grid" aria-label="부서 빠른 이동"></div>
+    </div>
+
+    <div class="col">
+      <section class="detail-card" id="detail-root" aria-live="polite"></section>
+    </div>
+  </div>
+
+  <!-- Shared All-Team Daily Tasks & Weekly Calendar (always visible at bottom) -->
+  <section class="shared-cal-wrap" id="shared-cal-root" aria-label="전사 공유 일일 업무 및 주간 캘린더"></section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  /*
+    HQ campus (office-hq-v3.png) has 6 rooms:
+      - ceo  (top-center):   대표실 (민진 · 피클)
+      - yt   (mid-left):     유튜브팀 -> drills into yt-hub-v2.png (pli, nells) -> 3 rooms each
+      - ig   (mid-right):    인스타팀 (카드뉴스 · 쓰레드 · 슈틸루스터 리뉴얼)
+      - cafe (center-front): 카페 라운지 (전사 사내 메신저 / 수다방!)
+      - mr   (bottom-left):  시장조사팀 (리서치 · 블로그 · 디지털 상품)
+      - cm   (bottom-right): 커머스팀 (에이블리 · 무신사 · SSG · 이마트몰 · 스마트스토어)
+  */
+
+  const STAFF = {
+    minjin:  { id: 'minjin',  name: '민진',   initial: '민', role: '대표',              bg: '#8A6A46' },
+    pickle:  { id: 'pickle',  name: '피클',   initial: 'ㅍ', role: '비서 · 자동화',      bg: '#6D9362' },
+    claude:  { id: 'claude',  name: 'Claude', initial: 'C',  role: '기획 · 원고 · UI',   bg: '#9B6B58' },
+    chatgpt: { id: 'chatgpt', name: 'GPT',    initial: 'G',  role: '리서치 · 프롬프트', bg: '#4E8F7C' },
+    muse:    { id: 'muse',    name: 'Muse',   initial: 'M',  role: '영상 · 운영 에이전트', bg: '#5B62A8' },
+    harin:   { id: 'harin',   name: '하린',   initial: '하', role: '유튜브 PD',          bg: '#C45B7A' },
+    doyoon:  { id: 'doyoon',  name: '도윤',   initial: '도', role: '영상 편집 · 자막',    bg: '#8E62A6' },
+    yujin:   { id: 'yujin',   name: '유진',   initial: '유', role: '인스타 · 카드뉴스',   bg: '#7A65B8' },
+    minjae:  { id: 'minjae',  name: '민재',   initial: '민', role: '시장조사 · 키워드',   bg: '#3E8A78' },
+    seojun:  { id: 'seojun',  name: '서준',   initial: '서', role: 'MD · 채널 운영',     bg: '#3A739C' },
+    jiwoo:   { id: 'jiwoo',   name: '지우',   initial: '지', role: '물류 · 프로모션',     bg: '#4F89B0' },
+    barista: { id: 'barista', name: '라떼',   initial: '라', role: '라운지 바리스타',     bg: '#A66F46' }
+  };
+
+  const STAGES = {
+    plan: { id: 'plan', emoji: '📝', name: '기획팀', desc: '주제 선정 · 구성 · 레퍼런스' },
+    prod: { id: 'prod', emoji: '🎬', name: '제작팀', desc: '편집 · 썸네일 · 자막 · 사운드' },
+    exec: { id: 'exec', emoji: '🚀', name: '실행팀', desc: '업로드 · 예약 · 배포' },
+    anal: { id: 'anal', emoji: '📈', name: '분석팀', desc: '조회수 · CTR · 유지율 · 인사이트' }
+  };
+
+  const YT_CHANNELS = {
+    pli: {
+      id: 'pli',
+      emoji: '🎵',
+      name: '플리팀',
+      short: '플리',
+      desc: '플레이리스트 채널 · 기획 · 제작 · 실행 · 분석',
+      color: 'var(--pli)', soft: 'var(--pli-soft)', ink: 'var(--pli-ink)', stroke: '#B04868',
+      image: 'yt-pli-v2.png',
+      alt: '플리팀 4개 방 클레이 미니어처 — 기획팀, 제작팀, 실행팀, 분석팀',
+      stageColors: { plan: '#C45B7A', prod: '#9C4F86', exec: '#6D8C78', anal: '#3E8A78' },
+      tasks: {
+        plan: [
+          { id: 'q-pli-plan-1', text: 'Playlist 프로젝트 선곡 · 콘셉트 정리', owner: 'GPT · 하린', pct: 60 },
+          { id: 'q-pli-plan-2', text: '곡 프롬프트 개선 작업 이어가기', owner: 'GPT', pct: 45 }
+        ],
+        prod: [
+          { id: 'q-pli-prod-1', text: '이미지 생성 프롬프트로 배경 · 썸네일 제작', owner: 'GPT · 도윤', pct: 35 },
+          { id: 'q-pli-prod-2', text: '음원 믹싱 · 타임스탬프 정리', owner: '하린', pct: 20 }
+        ],
+        exec: [
+          { id: 'q-pli-exec-1', text: '유튜브 고급기능 인증 문제 해결', owner: '민진 · 피클', pct: 15 },
+          { id: 'q-pli-exec-2', text: '업로드 예약 및 설명란 세팅', owner: '하린', pct: 0 }
+        ],
+        anal: [
+          { id: 'q-pli-anal-1', text: '초기 클릭률(CTR) · 평균 시청 지속시간 체크', owner: '민재 · GPT', pct: 25 },
+          { id: 'q-pli-anal-2', text: '인기 트랙 · 이탈 구간 분석 후 다음 선곡 반영', owner: '하린', pct: 10 }
+        ]
+      }
+    },
+    nells: {
+      id: 'nells',
+      emoji: '🌍',
+      name: '넬스 월드팀',
+      short: '넬스 월드',
+      desc: "Nell's Strange Worlds (@Nell-s-world)",
+      color: 'var(--nells)', soft: 'var(--nells-soft)', ink: 'var(--nells-ink)', stroke: '#5856A8',
+      image: 'yt-nells-v2.png',
+      alt: '넬스 월드팀 4개 방 클레이 미니어처 — 기획팀, 제작팀, 실행팀, 분석팀',
+      stageColors: { plan: '#9B6A8B', prod: '#6B58A8', exec: '#4D86A8', anal: '#5E68B0' },
+      tasks: {
+        plan: [
+          { id: 'q-nells-plan-1', text: '춤 스토리 프롬프트 (You Pay With a Dance)', owner: 'Muse', pct: 100 },
+          { id: 'q-nells-plan-2', text: '12/23 낮 12시: Snowmen Move When You Blink', owner: 'Muse', pct: 100 },
+          { id: 'q-nells-plan-3', text: '12/23 저녁 7시: $1 vs $1M Christmas House', owner: 'Muse', pct: 100 },
+          { id: 'q-nells-plan-4', text: '쿠키 마을 이야기 · 채널 분석 프롬프트', owner: 'GPT', pct: 50 }
+        ],
+        prod: [
+          { id: 'q-nells-prod-1', text: 'Nell 블루퍼 릴 30초 NG 영상 제작 (BGM 확인)', owner: 'Muse', pct: 95 },
+          { id: 'q-nells-prod-2', text: '춤 스토리 쇼츠 영상 생성 여부 결정', owner: '민진 · 도윤', pct: 20 }
+        ],
+        exec: [
+          { id: 'q-nells-exec-1', text: 'Snowman 유튜브 스튜디오 로그인 후 업로드', owner: 'Muse · 피클', pct: 30 },
+          { id: 'q-nells-exec-2', text: '오늘 저녁 7시 슬롯 확정 (블루퍼 vs 춤)', owner: '민진', pct: 50 },
+          { id: 'q-nells-exec-3', text: '블루퍼 릴 업로드 팩 (유튜브·틱톡·릴스)', owner: 'Muse', pct: 80 }
+        ],
+        anal: [
+          { id: 'q-nells-anal-1', text: '오프닝 1초 훅 · 루프 엔딩 완시청률 비교', owner: '민재 · Muse', pct: 40 },
+          { id: 'q-nells-anal-2', text: '해외 시청 시간대(낮 12시 vs 저녁 7시) 성과 분석', owner: 'GPT', pct: 20 }
+        ]
+      }
+    }
+  };
+
+  const IG_SUBTEAMS = {
+    main: {
+      id: 'main', emoji: '📸', name: '인스타·쓰레드', short: '인스타',
+      desc: '피드 · 릴스 · 쓰레드 · 슈틸루스터 리뉴얼',
+      stroke: '#6652A8', soft: 'var(--ig-soft)', ink: 'var(--ig-ink)',
+      staff: ['yujin', 'claude', 'chatgpt'],
+      tasks: [
+        { id: 'q-ig-2', text: '슈틸루스터 인스타 리뉴얼 UI 시안 · 가시안 확정', owner: 'Claude', pct: 80 },
+        { id: 'q-ig-3', text: '슈틸루스터 EMS 벨트 광고 소재 · 무드컷 변경', owner: 'Claude', pct: 55 },
+        { id: 'q-ig-4', text: '쓰레드(Threads) 노출 원인 분석 반영', owner: 'GPT', pct: 40 }
+      ]
+    },
+    cardnews: {
+      id: 'cardnews', emoji: '🗂️', name: '카드뉴스 자동발행', short: '카드뉴스',
+      desc: '[카드뉴스] Instagram · 템플릿 자동 생성 & 예약 발행',
+      stroke: '#C46D48', soft: '#FCEADF', ink: '#7A3D22',
+      staff: ['claude', 'pickle', 'yujin'],
+      tasks: [
+        { id: 'q-ig-1', text: '[카드뉴스] Instagram 템플릿 · 자동 생성 파이프라인', owner: '유진 · Claude', pct: 65 },
+        { id: 'q-ig-cn-2', text: '주간 카드뉴스 예약 자동발행 스케줄 점검', owner: '피클', pct: 35 }
+      ]
+    },
+    tiktok: {
+      id: 'tiktok', emoji: '🎵', name: '틱톡팀', short: '틱톡',
+      desc: '숏폼 자동발행 · 블루퍼/댄스 릴 크로스포스팅',
+      stroke: '#2F8A8C', soft: '#DFF4F4', ink: '#1B5A5C',
+      staff: ['muse', 'doyoon', 'harin'],
+      tasks: [
+        { id: 'q-ig-tt-1', text: 'Nell 블루퍼 릴 · 숏폼 틱톡 자동발행 포맷 세팅', owner: 'Muse', pct: 70 },
+        { id: 'q-ig-tt-2', text: '틱톡 인기 사운드 · 해시태그 트렌드 체크', owner: '도윤 · GPT', pct: 30 }
+      ]
+    },
+    blog: {
+      id: 'blog', emoji: '✍️', name: '블로그팀', short: '블로그',
+      desc: '[Blog] 원고 작성 · 데이터수집 · 네이버뷰티페스타 · 태그 최적화',
+      stroke: '#6D8C48', soft: '#EDF4E1', ink: '#3F5624',
+      staff: ['claude', 'chatgpt', 'minjae'],
+      tasks: [
+        { id: 'q-ig-bl-1', text: '[Blog] 원고 작성 및 데이터수집 파이프라인', owner: 'Claude', pct: 65 },
+        { id: 'q-ig-bl-2', text: '네이버뷰티페스타 추천템 블로그 원고', owner: 'Claude', pct: 60 },
+        { id: 'q-ig-bl-3', text: '공효진 · 김고은 운동화 착장 포스팅', owner: 'Claude', pct: 45 },
+        { id: 'q-ig-bl-4', text: '블로그 태그 · 검색어 최적화 (GPT)', owner: 'GPT', pct: 50 }
+      ]
+    }
+  };
+
+  const HQ_ROOMS = {
+    ceo: {
+      id: 'ceo', emoji: '🏢', name: '대표실', short: '대표실',
+      desc: '총괄 디렉팅 · 신규 프로젝트 우선순위',
+      color: 'var(--ceo)', soft: 'var(--ceo-soft)', ink: 'var(--ceo-ink)', stroke: '#8A6A46',
+      staff: ['minjin', 'pickle', 'claude'],
+      tasks: [
+        { id: 'q-ceo-1', text: '사주앱 토스페이 결제 프롬프트 · 풀이 점검', owner: 'Claude', pct: 70 },
+        { id: 'q-ceo-2', text: 'Marketing · 몽이의하루 · Mooni 우선순위 정리', owner: '민진 · Claude', pct: 40 },
+        { id: 'q-ceo-3', text: '3개 AI (Claude · GPT · Muse) 주간 브리핑 통합', owner: '피클', pct: 85 }
+      ]
+    },
+    yt: {
+      id: 'yt', emoji: '🎬', name: '유튜브팀', short: '유튜브',
+      desc: '플리팀 · 넬스 월드팀 (누르면 방으로 입장!)',
+      color: 'var(--yt)', soft: 'var(--yt-soft)', ink: 'var(--yt-ink)', stroke: '#B04868',
+      staff: ['harin', 'doyoon', 'muse', 'chatgpt']
+    },
+    ig: {
+      id: 'ig', emoji: '📱', name: 'SNS·블로그·발행', short: 'SNS·블로그',
+      desc: '인스타·쓰레드 · 카드뉴스 · 틱톡 · 블로그팀 (입장!)',
+      color: 'var(--ig)', soft: 'var(--ig-soft)', ink: 'var(--ig-ink)', stroke: '#6652A8',
+      staff: ['yujin', 'claude', 'muse', 'pickle']
+    },
+    cafe: {
+      id: 'cafe', emoji: '☕', name: '라운지', short: '수다방',
+      desc: '전사 직원 실시간 채팅 · 휴게실',
+      color: 'var(--cafe)', soft: 'var(--cafe-soft)', ink: 'var(--cafe-ink)', stroke: '#9B643D',
+      staff: ['barista', 'minjin', 'pickle', 'harin', 'yujin', 'seojun']
+    },
+    mr: {
+      id: 'mr', emoji: '🔎', name: '시장조사팀', short: '시장조사',
+      desc: '리서치 · 네이버 블로그 · 디지털 상품',
+      color: 'var(--mr)', soft: 'var(--mr-soft)', ink: 'var(--mr-ink)', stroke: '#2E7360',
+      staff: ['minjae', 'claude', 'chatgpt'],
+      tasks: [
+        { id: 'q-mr-1', text: '[리서치] Analysis 경쟁 · 시장 분석', owner: '민재 · Claude', pct: 75 },
+        { id: 'q-mr-2', text: '[Blog] 네이버뷰티페스타 · 공효진/김고은 운동화 원고', owner: 'Claude', pct: 60 },
+        { id: 'q-mr-3', text: '샤오홍슈 검색어 · 블로그 태그 추천 정리', owner: 'GPT', pct: 50 },
+        { id: 'q-mr-4', text: '엣시 브라이덜 샤워 · 굿노트 스티커 상품 조사', owner: 'GPT', pct: 35 }
+      ]
+    },
+    cm: {
+      id: 'cm', emoji: '🛍️', name: '커머스팀', short: '커머스',
+      desc: '에이블리 · 무신사 · SSG · 이마트몰 · 스마트스토어',
+      color: 'var(--cm)', soft: 'var(--cm-soft)', ink: 'var(--cm-ink)', stroke: '#3A739C',
+      staff: ['seojun', 'jiwoo', 'muse'],
+      tasks: [
+        { id: 'q-cm-1', text: '무신사 연간 목표 5,000만 원 달성률 트래킹', owner: '서준', pct: 48 },
+        { id: 'q-cm-2', text: '에이블리 · SSG · 이마트몰 주간 매출/MD 소통 정리', owner: '서준 · 지우', pct: 30 },
+        { id: 'q-cm-3', text: '[스마트스토어] 월별 프로모션 캘린더 업데이트', owner: '지우 · GPT', pct: 65 }
+      ]
+    }
+  };
+
+  /* Initial funny/realistic office chat logs per room */
+  const SEED_CHAT = {
+    cafe: [
+      { id: 'c1', who: 'pickle',  text: '대표님, Claude·GPT·Muse 3곳 연동 끝났고 퀘스트 보드 동기화했어요! ☕', time: '20:26' },
+      { id: 'c2', who: 'muse',    text: '블루퍼 릴 30초 완성했어요! 근데 BGM이랑 웃음소리는 제가 귀가 없어서 꼭 한번 들어봐 주세요 😂', time: '20:27' },
+      { id: 'c3', who: 'seojun',  text: '커머스 방 새로 생겨서 너무 좋아요! 무신사 연 5,000만 원 파이팅 🔥', time: '20:28' },
+      { id: 'c4', who: 'barista', text: '오늘 야근하시는 분들 아이스 바닐라 라떼 준비됐습니다~', time: '20:29' }
+    ],
+    ceo: [
+      { id: 'ceo1', who: 'pickle', text: '사주앱 토스페이 결제 프롬프트가 70%까지 왔어요.', time: '19:40' },
+      { id: 'ceo2', who: 'claude', text: '몽이의하루랑 Mooni 방향성 메모도 정리해 둘게요!', time: '19:42' }
+    ],
+    ig: [
+      { id: 'ig1', who: 'yujin',  text: '슈틸루스터 리뉴얼 UI 시안 반응 좋아요! 컬러감만 최종 확정할까요?', time: '18:55' },
+      { id: 'ig2', who: 'claude', text: 'EMS 벨트 광고 소재 무드컷도 3안 같이 올려뒀어요 ✨', time: '19:02' }
+    ],
+    mr: [
+      { id: 'mr1', who: 'minjae',  text: '네이버뷰티페스타 추천템 키워드 검색량 확 올라왔어요!', time: '17:30' },
+      { id: 'mr2', who: 'chatgpt', text: '샤오홍슈 검색어랑 엣시 브라이덜 샤워 태그 리스트 추가해 뒀습니다.', time: '17:34' }
+    ],
+    cm: [
+      { id: 'cm1', who: 'seojun', text: '에이블리·SSG·이마트몰 이번 주 실적 시트 체크 부탁드려요!', time: '16:40' },
+      { id: 'cm2', who: 'jiwoo',  text: '스마트스토어 다음 달 프로모션 캘린더 65% 완료했습니다 📦', time: '16:52' }
+    ],
+    'yt-pli': [
+      { id: 'p1', who: 'harin',   text: '겨울밤 플레이리스트 선곡 60% 끝! 제목만 좀 더 감성적으로 다듬자', time: '18:10' },
+      { id: 'p2', who: 'chatgpt', text: '곡 프롬프트 개선안 2가지 바로 반영해 둘게요 🎵', time: '18:12' }
+    ],
+    'yt-nells': [
+      { id: 'n1', who: 'muse',   text: '12/23 낮 12시·저녁 7시 프롬프트 팩 다 준비됐어요! Snowman은 로그인만 되면 바로 업로드해요.', time: '17:50' },
+      { id: 'n2', who: 'doyoon', text: '오늘 저녁 7시 슬롯, 블루퍼 릴 넣으면 텐션 완전 살겠는데요? ㅎㅎ', time: '17:53' }
+    ],
+    'ig-cardnews': [
+      { id: 'cn1', who: 'claude', text: '[카드뉴스] Instagram 슬라이드 템플릿 6종 자동 생성 세팅 완료했어요!', time: '19:15' },
+      { id: 'cn2', who: 'pickle', text: '주간 예약 발행 스케줄도 연결 준비 중이에요 🗂️', time: '19:18' }
+    ],
+    'ig-tiktok': [
+      { id: 'tt1', who: 'muse',   text: '블루퍼 릴 틱톡용 업로드 캡션·해시태그도 같이 준비됐어요 🎵', time: '19:22' },
+      { id: 'tt2', who: 'doyoon', text: '세로 9:16 루프 컷 바로 올려도 딱 좋아요!', time: '19:25' }
+    ]
+  };
+
+  /* View state in sessionStorage */
+  let view = sessionStorage.getItem('mgg-v5-view') || 'hq';
+  if (!['hq', 'yt', 'pli', 'nells', 'ig'].includes(view)) view = 'hq';
+  let activeHqRoom = sessionStorage.getItem('mgg-v4-hq') || 'cafe';
+  if (!HQ_ROOMS[activeHqRoom]) activeHqRoom = 'cafe';
+  let activeStage = sessionStorage.getItem('mgg-v4-stage') || 'plan';
+  if (!STAGES[activeStage]) activeStage = 'plan';
+  let activeIgSub = sessionStorage.getItem('mgg-v5-ig-sub') || 'cardnews';
+  if (!IG_SUBTEAMS[activeIgSub]) activeIgSub = 'cardnews';
+  let activeTab = sessionStorage.getItem('mgg-v4-tab') || 'quest';
+  if (!['quest', 'chat', 'team'].includes(activeTab)) activeTab = 'quest';
+  let chatSender = sessionStorage.getItem('mgg-v4-sender') || 'minjin';
+
+  function saveNav() {
+    sessionStorage.setItem('mgg-v5-view', view);
+    sessionStorage.setItem('mgg-v4-hq', activeHqRoom);
+    sessionStorage.setItem('mgg-v4-stage', activeStage);
+    sessionStorage.setItem('mgg-v5-ig-sub', activeIgSub);
+    sessionStorage.setItem('mgg-v4-tab', activeTab);
+    sessionStorage.setItem('mgg-v4-sender', chatSender);
+  }
+
+  /* localStorage key-by-key helpers */
+  function getPct(id, fallback) {
+    const v = localStorage.getItem('mgg-v4-pct-' + id);
+    if (v === null) return fallback;
+    const n = parseInt(v, 10);
+    return Number.isNaN(n) ? fallback : Math.max(0, Math.min(100, n));
+  }
+  function setPct(id, pct) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    localStorage.setItem('mgg-v4-pct-' + id, String(clamped));
+    if (clamped === 100) showToast('퀘스트 완료! +25 XP 🎉');
+  }
+
+  function getCustomQuests(scopeKey) {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('mgg-v4-custom-' + scopeKey + '-')) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.id && item.text) {
+            out.push({ id: item.id, text: item.text, owner: item.owner || '민진', pct: getPct(item.id, 0), custom: true });
+          }
+        } catch (e) {}
+      }
+    }
+    out.sort((a, b) => a.id.localeCompare(b.id));
+    return out;
+  }
+
+  function getStageQuests(chId, stId) {
+    const base = (YT_CHANNELS[chId].tasks[stId] || []).map(q => ({
+      ...q, pct: getPct(q.id, q.pct), custom: false
+    }));
+    return base.concat(getCustomQuests(`yt-${chId}-${stId}`));
+  }
+
+  function avgPct(list) {
+    if (!list.length) return 0;
+    return Math.round(list.reduce((s, q) => s + q.pct, 0) / list.length);
+  }
+
+  function stageStats(chId, stId) {
+    const list = getStageQuests(chId, stId);
+    const done = list.filter(q => q.pct >= 100).length;
+    return { done, total: list.length, pct: avgPct(list) };
+  }
+
+  function channelStats(chId) {
+    let list = [];
+    Object.keys(STAGES).forEach(stId => { list = list.concat(getStageQuests(chId, stId)); });
+    return { done: list.filter(q => q.pct >= 100).length, total: list.length, pct: avgPct(list) };
+  }
+
+  function getIgSubQuests(subId) {
+    const base = (IG_SUBTEAMS[subId].tasks || []).map(q => ({
+      ...q, pct: getPct(q.id, q.pct), custom: false
+    }));
+    return base.concat(getCustomQuests(`ig-${subId}`));
+  }
+
+  function igSubStats(subId) {
+    const list = getIgSubQuests(subId);
+    return { done: list.filter(q => q.pct >= 100).length, total: list.length, pct: avgPct(list) };
+  }
+
+  function roomQuests(roomId) {
+    if (roomId === 'yt') {
+      let all = [];
+      Object.keys(YT_CHANNELS).forEach(chId => {
+        Object.keys(STAGES).forEach(stId => { all = all.concat(getStageQuests(chId, stId)); });
+      });
+      return all;
+    }
+    if (roomId === 'ig') {
+      let all = [];
+      Object.keys(IG_SUBTEAMS).forEach(subId => { all = all.concat(getIgSubQuests(subId)); });
+      return all;
+    }
+    if (roomId === 'cafe') return [];
+    const base = (HQ_ROOMS[roomId].tasks || []).map(q => ({
+      ...q, pct: getPct(q.id, q.pct), custom: false
+    }));
+    return base.concat(getCustomQuests(roomId));
+  }
+
+  function roomStats(roomId) {
+    const list = roomQuests(roomId);
+    return { done: list.filter(q => q.pct >= 100).length, total: list.length, pct: avgPct(list) };
+  }
+
+  function chatMsgTs(item) {
+    if (typeof item.ts === 'number') return item.ts;
+    const m = String(item.id || '').match(/(\d{10,})$/);
+    return m ? Number(m[1]) : 0;
+  }
+
+  function getChatMsgs(chatKey) {
+    const seed = SEED_CHAT[chatKey] || [];
+    const extra = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('mgg-v4-chat-' + chatKey + '-')) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.id && item.text) extra.push(item);
+        } catch (e) {}
+      }
+    }
+    extra.sort((a, b) => chatMsgTs(a) - chatMsgTs(b) || String(a.id).localeCompare(String(b.id)));
+    return seed.concat(extra);
+  }
+
+  function scrollChatBottom() {
+    const box = document.getElementById('chat-box');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+
+  function nowHHMM() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  /* Game HUD */
+  function renderHUD() {
+    const ids = ['yt', 'ig', 'mr', 'cm', 'ceo'];
+    let sumDone = 0, sumTotal = 0, sumPctAcc = 0, xp = 0;
+
+    ids.forEach(id => {
+      const list = roomQuests(id);
+      const st = roomStats(id);
+      sumDone += st.done;
+      sumTotal += st.total;
+      sumPctAcc += st.pct;
+      list.forEach(q => { xp += Math.round(q.pct * 0.25); }); // max 25 XP per quest
+      const seg = document.getElementById('seg-' + id);
+      if (seg) seg.style.width = st.pct + '%';
+    });
+
+    const overallPct = Math.round(sumPctAcc / ids.length);
+    const level = Math.floor(xp / 100) + 1;
+    const xpInLv = xp % 100;
+
+    document.getElementById('lv-badge').textContent = `Lv.${level}`;
+    document.getElementById('hud-done').textContent = `완료 ${sumDone}/${sumTotal}`;
+    document.getElementById('hud-pct').textContent = `진행 ${overallPct}%`;
+    document.getElementById('xp-text').textContent = `${xpInLv} / 100 XP (총 ${xp})`;
+    document.getElementById('xp-fill').style.width = xpInLv + '%';
+  }
+
+  /* Diorama stage */
+  function renderStage() {
+    const navEl = document.getElementById('stage-nav');
+    const stageEl = document.getElementById('diorama-stage');
+
+    if (view === 'hq') {
+      navEl.style.display = 'none';
+      const rooms = [
+        { id: 'ceo',  label: '🏢 대표실',   px: 50, py: 9,  hit: 'left:31%;top:10%;width:38%;height:26%;', cx: 500, cy: 230, rx: 195, ry: 138 },
+        { id: 'yt',   label: '🎬 유튜브팀', px: 22, py: 29, hit: 'left:7%;top:31%;width:39%;height:26%;',  cx: 265, cy: 435, rx: 205, ry: 138 },
+        { id: 'ig',   label: '📱 SNS·블로그', px: 78, py: 29, hit: 'left:54%;top:31%;width:39%;height:26%;', cx: 735, cy: 435, rx: 205, ry: 138 },
+        { id: 'cafe', label: '☕ 라운지',   px: 50, py: 44, hit: 'left:33%;top:46%;width:34%;height:23%;', cx: 500, cy: 565, rx: 175, ry: 120 },
+        { id: 'mr',   label: '🔎 시장조사', px: 22, py: 92, hit: 'left:7%;top:62%;width:39%;height:28%;',  cx: 268, cy: 760, rx: 208, ry: 150 },
+        { id: 'cm',   label: '🛍️ 커머스팀', px: 78, py: 92, hit: 'left:54%;top:62%;width:39%;height:28%;', cx: 732, cy: 760, rx: 208, ry: 150 }
+      ];
+
+      stageEl.innerHTML = `
+        <img src="office-hq-v3.png" alt="mgg 6개 방 클레이 미니어처 캠퍼스 — 대표실, 유튜브팀, 인스타팀, 카페 라운지, 시장조사팀, 커머스팀">
+        <svg class="ring-layer" viewBox="0 0 1000 1000" aria-hidden="true">
+          ${rooms.map(rm => {
+            const act = activeHqRoom === rm.id;
+            return `<ellipse class="ring-ellipse ${act ? 'active' : ''}" cx="${rm.cx}" cy="${rm.cy}" rx="${rm.rx}" ry="${rm.ry}" stroke="${HQ_ROOMS[rm.id].stroke}"></ellipse>`;
+          }).join('')}
+        </svg>
+        ${rooms.map(rm => `<button class="room-hit" data-hq="${rm.id}" style="${rm.hit}" type="button" aria-label="${rm.label} 선택"></button>`).join('')}
+        ${rooms.map(rm => {
+          const act = activeHqRoom === rm.id;
+          const color = HQ_ROOMS[rm.id].stroke;
+          const st = rm.id === 'cafe' ? null : roomStats(rm.id);
+          const bg = act ? `background:${color};border-color:${color};` : '';
+          return `<button class="room-pill ${act ? 'is-active' : ''}" data-hq="${rm.id}" style="left:${rm.px}%;top:${rm.py}%;${bg}" type="button">${rm.label}${st ? ` <span class="pill-pct">${st.pct}%</span>` : ''}</button>`;
+        }).join('')}
+      `;
+
+      stageEl.querySelectorAll('[data-hq]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.hq;
+          activeHqRoom = id;
+          if (id === 'yt') {
+            view = 'yt';
+          } else if (id === 'ig') {
+            view = 'ig';
+            activeTab = 'quest';
+          } else if (id === 'cafe') {
+            activeTab = 'chat';
+          } else if (activeTab === 'chat' && !getChatMsgs(id).length) {
+            activeTab = 'quest';
+          }
+          saveNav();
+          render(true);
+        });
+      });
+      return;
+    }
+
+    if (view === 'yt') {
+      navEl.style.display = 'flex';
+      navEl.innerHTML = `
+        <button class="back-btn" id="back-to-hq" type="button">← 본사</button>
+        <span class="stage-crumb">본사 › <strong>🎬 유튜브팀</strong></span>
+      `;
+      document.getElementById('back-to-hq').addEventListener('click', () => {
+        view = 'hq';
+        saveNav();
+        render(false);
+      });
+
+      const pliS = channelStats('pli');
+      const nellsS = channelStats('nells');
+      stageEl.innerHTML = `
+        <img src="yt-hub-v2.png" alt="유튜브팀 2개 방 클레이 미니어처 — 플리팀, 넬스 월드팀">
+        <button class="room-hit" data-ch="pli" style="left:6%;top:29%;width:42%;height:46%;" type="button" aria-label="플리팀 방으로 입장"></button>
+        <button class="room-hit" data-ch="nells" style="left:52%;top:29%;width:42%;height:46%;" type="button" aria-label="넬스 월드팀 방으로 입장"></button>
+        <button class="room-pill is-active" data-ch="pli" style="left:27%;top:25%;background:#B04868;border-color:#B04868;" type="button">🎵 플리팀 <span class="pill-pct">${pliS.pct}%</span></button>
+        <button class="room-pill is-active" data-ch="nells" style="left:73%;top:25%;background:#5856A8;border-color:#5856A8;" type="button">🌍 넬스 월드팀 <span class="pill-pct">${nellsS.pct}%</span></button>
+      `;
+
+      stageEl.querySelectorAll('[data-ch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          view = btn.dataset.ch;
+          activeStage = 'plan';
+          activeTab = 'quest';
+          saveNav();
+          render(true);
+        });
+      });
+      return;
+    }
+
+    /* SNS & Auto-Publishing 3-room hub ('ig') */
+    if (view === 'ig') {
+      navEl.style.display = 'flex';
+      navEl.innerHTML = `
+        <button class="back-btn" id="back-to-hq" type="button">← 본사</button>
+        <span class="stage-crumb">본사 › <strong>📱 SNS·자동발행팀</strong></span>
+      `;
+      document.getElementById('back-to-hq').addEventListener('click', () => {
+        view = 'hq';
+        saveNav();
+        render(false);
+      });
+
+      const igRooms = [
+        { id: 'main',     label: '📸 인스타·쓰레드', px: 26, py: 9,  hit: 'left:7%;top:11%;width:41%;height:37%;',  cx: 270, cy: 295, rx: 215, ry: 185 },
+        { id: 'cardnews', label: '🗂️ 카드뉴스 발행', px: 74, py: 9,  hit: 'left:52%;top:11%;width:41%;height:37%;', cx: 730, cy: 295, rx: 215, ry: 185 },
+        { id: 'tiktok',   label: '🎵 틱톡팀',        px: 26, py: 91, hit: 'left:7%;top:52%;width:41%;height:38%;',  cx: 270, cy: 705, rx: 215, ry: 185 },
+        { id: 'blog',     label: '✍️ 블로그팀',      px: 74, py: 91, hit: 'left:52%;top:52%;width:41%;height:38%;', cx: 730, cy: 705, rx: 215, ry: 185 }
+      ];
+
+      stageEl.innerHTML = `
+        <img src="ig-hub-v2.png" alt="SNS 자동발행 및 블로그 4개 방 클레이 미니어처 — 인스타·쓰레드, 카드뉴스 자동발행, 틱톡팀, 블로그팀">
+        <svg class="ring-layer" viewBox="0 0 1000 1000" aria-hidden="true">
+          ${igRooms.map(ir => {
+            const act = activeIgSub === ir.id;
+            return `<ellipse class="ring-ellipse ${act ? 'active' : ''}" cx="${ir.cx}" cy="${ir.cy}" rx="${ir.rx}" ry="${ir.ry}" stroke="${IG_SUBTEAMS[ir.id].stroke}"></ellipse>`;
+          }).join('')}
+        </svg>
+        ${igRooms.map(ir => `<button class="room-hit" data-igsub="${ir.id}" style="${ir.hit}" type="button" aria-label="${ir.label} 선택"></button>`).join('')}
+        ${igRooms.map(ir => {
+          const act = activeIgSub === ir.id;
+          const c = IG_SUBTEAMS[ir.id].stroke;
+          const s = igSubStats(ir.id);
+          const bg = act ? `background:${c};border-color:${c};` : '';
+          return `<button class="room-pill ${act ? 'is-active' : ''}" data-igsub="${ir.id}" style="left:${ir.px}%;top:${ir.py}%;${bg}" type="button">${ir.label} <span class="pill-pct">${s.pct}%</span></button>`;
+        }).join('')}
+      `;
+
+      stageEl.querySelectorAll('[data-igsub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeIgSub = btn.dataset.igsub;
+          saveNav();
+          render(true);
+        });
+      });
+      return;
+    }
+
+    /* Channel 4-room diamond view ('pli' or 'nells') */
+    const ch = YT_CHANNELS[view];
+    navEl.style.display = 'flex';
+    navEl.innerHTML = `
+      <button class="back-btn" id="back-to-yt" type="button">← 유튜브팀</button>
+      <span class="stage-crumb">유튜브팀 › <strong>${ch.emoji} ${ch.name}</strong></span>
+    `;
+    document.getElementById('back-to-yt').addEventListener('click', () => {
+      view = 'yt';
+      saveNav();
+      render(false);
+    });
+
+    const stageRooms = [
+      { id: 'plan', label: '📝 기획팀', px: 50, py: 9,  hit: 'left:30%;top:10%;width:40%;height:26%;', cx: 500, cy: 235, rx: 190, ry: 145 },
+      { id: 'prod', label: '🎬 제작팀', px: 20, py: 32, hit: 'left:6%;top:32%;width:38%;height:28%;',  cx: 260, cy: 480, rx: 190, ry: 145 },
+      { id: 'exec', label: '🚀 실행팀', px: 80, py: 32, hit: 'left:56%;top:32%;width:38%;height:28%;', cx: 740, cy: 480, rx: 190, ry: 145 },
+      { id: 'anal', label: '📈 분석팀', px: 50, py: 92, hit: 'left:30%;top:58%;width:40%;height:30%;', cx: 500, cy: 735, rx: 195, ry: 150 }
+    ];
+
+    stageEl.innerHTML = `
+      <img src="${ch.image}" alt="${ch.alt}">
+      <svg class="ring-layer" viewBox="0 0 1000 1000" aria-hidden="true">
+        ${stageRooms.map(sr => {
+          const act = activeStage === sr.id;
+          return `<ellipse class="ring-ellipse ${act ? 'active' : ''}" cx="${sr.cx}" cy="${sr.cy}" rx="${sr.rx}" ry="${sr.ry}" stroke="${ch.stageColors[sr.id]}"></ellipse>`;
+        }).join('')}
+      </svg>
+      ${stageRooms.map(sr => `<button class="room-hit" data-st="${sr.id}" style="${sr.hit}" type="button" aria-label="${sr.label} 선택"></button>`).join('')}
+      ${stageRooms.map(sr => {
+        const act = activeStage === sr.id;
+        const c = ch.stageColors[sr.id];
+        const s = stageStats(view, sr.id);
+        const bg = act ? `background:${c};border-color:${c};` : '';
+        return `<button class="room-pill ${act ? 'is-active' : ''}" data-st="${sr.id}" style="left:${sr.px}%;top:${sr.py}%;${bg}" type="button">${sr.label} <span class="pill-pct">${s.pct}%</span></button>`;
+      }).join('')}
+    `;
+
+    stageEl.querySelectorAll('[data-st]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStage = btn.dataset.st;
+        saveNav();
+        render(true);
+      });
+    });
+  }
+
+  /* Quick selection buttons with inline progress bars */
+  function renderQuickGrid() {
+    const grid = document.getElementById('quick-grid');
+
+    if (view === 'hq') {
+      grid.className = 'team-grid';
+      const order = ['yt', 'ig', 'mr', 'cm', 'ceo', 'cafe'];
+      grid.innerHTML = order.map(id => {
+        const rm = HQ_ROOMS[id];
+        const act = activeHqRoom === id;
+        const st = id === 'cafe' ? null : roomStats(id);
+        return `
+          <button class="team-pill-btn ${act ? 'active' : ''}" data-qhq="${id}" style="--accent-color:${rm.stroke};--accent-soft:${rm.soft};--accent-ink:${rm.ink};" type="button">
+            <span>${rm.emoji} ${rm.short}</span>
+            ${st ? `<div class="btn-mini-track"><div class="btn-mini-fill" style="width:${st.pct}%;background:${rm.stroke}"></div></div>` : `<span style="font-size:11px;opacity:0.7;">채팅</span>`}
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-qhq]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.qhq;
+          activeHqRoom = id;
+          if (id === 'yt') view = 'yt';
+          else if (id === 'ig') { view = 'ig'; activeTab = 'quest'; }
+          else if (id === 'cafe') activeTab = 'chat';
+          saveNav();
+          render(true);
+        });
+      });
+      return;
+    }
+
+    if (view === 'yt') {
+      grid.className = 'team-grid cols-2';
+      grid.innerHTML = ['pli', 'nells'].map(chId => {
+        const ch = YT_CHANNELS[chId];
+        const st = channelStats(chId);
+        return `
+          <button class="team-pill-btn" data-qch="${chId}" type="button">
+            <span>${ch.emoji} ${ch.name} (${st.pct}%)</span>
+            <div class="btn-mini-track"><div class="btn-mini-fill" style="width:${st.pct}%;background:${ch.stroke}"></div></div>
+          </button>
+        `;
+      }).join('');
+      grid.querySelectorAll('[data-qch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          view = btn.dataset.qch;
+          activeStage = 'plan';
+          activeTab = 'quest';
+          saveNav();
+          render(true);
+        });
+      });
+      return;
+    }
+
+    if (view === 'ig') {
+      grid.className = 'team-grid';
+      grid.innerHTML = Object.keys(IG_SUBTEAMS).map(subId => {
+        const sub = IG_SUBTEAMS[subId];
+        const st = igSubStats(subId);
+        const act = activeIgSub === subId;
+        return `
+          <button class="team-pill-btn ${act ? 'active' : ''}" data-qig="${subId}" style="--accent-color:${sub.stroke};--accent-soft:${sub.soft};--accent-ink:${sub.ink};" type="button">
+            <span>${sub.emoji} ${sub.short} ${st.pct}%</span>
+            <div class="btn-mini-track"><div class="btn-mini-fill" style="width:${st.pct}%;background:${sub.stroke}"></div></div>
+          </button>
+        `;
+      }).join('');
+      grid.querySelectorAll('[data-qig]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeIgSub = btn.dataset.qig;
+          saveNav();
+          render(true);
+        });
+      });
+      return;
+    }
+
+    const ch = YT_CHANNELS[view];
+    grid.className = 'team-grid cols-2';
+    grid.innerHTML = Object.keys(STAGES).map(stId => {
+      const stObj = STAGES[stId];
+      const st = stageStats(view, stId);
+      const act = activeStage === stId;
+      return `
+        <button class="team-pill-btn ${act ? 'active' : ''}" data-qst="${stId}" style="--accent-color:${ch.stageColors[stId]};--accent-soft:${ch.soft};--accent-ink:${ch.ink};" type="button">
+          <span>${stObj.emoji} ${stObj.name} ${st.pct}%</span>
+          <div class="btn-mini-track"><div class="btn-mini-fill" style="width:${st.pct}%;background:${ch.stageColors[stId]}"></div></div>
+        </button>
+      `;
+    }).join('');
+    grid.querySelectorAll('[data-qst]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStage = btn.dataset.qst;
+        saveNav();
+        render(true);
+      });
+    });
+  }
+
+  /* Reusable HTML builders */
+  function buildQuestListHtml(list, accent) {
+    return list.map(q => {
+      const isDone = q.pct >= 100;
+      return `
+        <div class="quest-card ${isDone ? 'is-done' : ''}">
+          <div class="quest-top">
+            <div class="quest-title">${esc(q.text)}</div>
+            <div class="quest-meta">
+              <span class="quest-pct" style="color:${accent}">${q.pct}%</span>
+              ${q.custom ? `<button class="del-btn" data-del="${esc(q.id)}" type="button" aria-label="삭제">×</button>` : ''}
+            </div>
+          </div>
+          <div class="quest-bar-row">
+            <div class="quest-track"><div class="quest-fill" style="width:${q.pct}%;background:${accent}"></div></div>
+          </div>
+          <div class="quest-controls">
+            <span class="owner-tag">👤 ${esc(q.owner || '민진')}</span>
+            <div class="step-btns">
+              <button class="step-btn" data-step="${esc(q.id)}" data-delta="-25" type="button">-25%</button>
+              <button class="step-btn" data-step="${esc(q.id)}" data-delta="25" type="button">+25%</button>
+              <button class="step-btn primary" data-set="${esc(q.id)}" data-val="${isDone ? 0 : 100}" style="background:${accent}" type="button">${isDone ? '되돌리기' : '완료'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function buildChatHtml(chatKey, senderIds, accent) {
+    const msgs = getChatMsgs(chatKey);
+    if (!senderIds.includes(chatSender)) chatSender = senderIds[0];
+
+    const senderChips = senderIds.map(id => {
+      const sp = STAFF[id];
+      return `<button class="sender-chip ${chatSender === id ? 'active' : ''}" data-sender="${id}" type="button">${sp.name}</button>`;
+    }).join('');
+
+    const aiIds = new Set(['pickle', 'claude', 'chatgpt', 'muse']);
+    const bubbles = msgs.map(m => {
+      const sp = STAFF[m.who] || STAFF.minjin;
+      const isMe = m.who === 'minjin';
+      const isAi = aiIds.has(m.who);
+      return `
+        <div class="chat-msg ${isMe ? 'is-me' : ''}">
+          <div class="chat-av ${isAi ? 'is-ai' : ''}" style="background:${sp.bg}">${esc(sp.initial)}</div>
+          <div class="chat-body">
+            <div class="chat-name">${esc(sp.name)} · ${esc(sp.role)}</div>
+            <div class="chat-bubble">${esc(m.text)}</div>
+            <div class="chat-time">${esc(m.time || '')}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const quickPrompts = ['진행 어디까지 됐어?', '급한 업무 알려줘', '오늘 일정 뭐 있어?', '초안 바로 써줘'];
+    const quickHtml = quickPrompts.map(q => `<button class="quick-cmd" data-quick="${esc(q)}" type="button">${esc(q)}</button>`).join('');
+
+    return `
+      <div>
+        <div class="sec-label">누구로 말할까요?</div>
+        <div class="chat-sender-row">${senderChips}</div>
+        <div class="chat-box" id="chat-box">${bubbles || '<div class="hint-box">첫 메시지를 남겨보세요!</div>'}</div>
+        <div class="quick-cmds">${quickHtml}</div>
+        <form class="add-form" id="chat-form">
+          <input class="add-input" id="chat-input" type="text" placeholder="${STAFF[chatSender].name}님으로 메시지 보내기..." maxlength="500" autocomplete="off">
+          <button class="add-btn" id="pickle-send-btn" style="background:#55C922;border-radius:999px;padding:0 12px;font-size:12px;" type="button" title="피클 앱으로 실제 실행 요청 보내기">📬 피클</button>
+          <button class="add-btn" style="background:${accent};border-radius:999px;padding:0 16px;" type="submit">↑ 전송</button>
+        </form>
+      </div>
+    `;
+  }
+
+  function bindQuestEvents(root, scopeKey) {
+    root.querySelectorAll('[data-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.step;
+        const delta = parseInt(btn.dataset.delta, 10);
+        const cur = getPct(id, findDefaultPct(id));
+        setPct(id, cur + delta);
+        render(false);
+      });
+    });
+
+    root.querySelectorAll('[data-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.set;
+        const val = parseInt(btn.dataset.val, 10);
+        setPct(id, val);
+        render(false);
+      });
+    });
+
+    root.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.del;
+        localStorage.removeItem('mgg-v4-custom-' + scopeKey + '-' + id);
+        localStorage.removeItem('mgg-v4-pct-' + id);
+        render(false);
+      });
+    });
+
+    const addForm = document.getElementById('add-form');
+    if (addForm) {
+      addForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('add-input');
+        const text = input.value.trim();
+        if (!text) return;
+        const id = scopeKey + '-c' + Date.now();
+        localStorage.setItem('mgg-v4-custom-' + scopeKey + '-' + id, JSON.stringify({ id, text, owner: '민진' }));
+        render(false);
+      });
+    }
+  }
+
+  function getContextSnapshot(chatKey) {
+    if (chatKey === 'yt-nells' || chatKey === 'yt-pli') {
+      const chId = chatKey === 'yt-nells' ? 'nells' : 'pli';
+      const ch = YT_CHANNELS[chId];
+      const cs = channelStats(chId);
+      const stageSummary = Object.keys(STAGES).map(stId => {
+        const s = stageStats(chId, stId);
+        return `${STAGES[stId].name} ${s.pct}%`;
+      }).join(' · ');
+      let all = [];
+      Object.keys(STAGES).forEach(stId => { all = all.concat(getStageQuests(chId, stId)); });
+      const pending = all.filter(q => q.pct < 100).sort((a, b) => a.pct - b.pct);
+      const done = all.filter(q => q.pct >= 100);
+      return { name: ch.name, pct: cs.pct, doneCount: done.length, totalCount: all.length, breakdown: stageSummary, pending, done };
+    }
+    if (chatKey.startsWith('ig')) {
+      const subId = chatKey === 'ig' ? 'main' : chatKey.replace('ig-', '');
+      const sub = IG_SUBTEAMS[subId] || IG_SUBTEAMS.main;
+      const list = getIgSubQuests(sub.id);
+      const s = igSubStats(sub.id);
+      return {
+        name: sub.name, pct: s.pct, doneCount: s.done, totalCount: s.total,
+        breakdown: `${sub.name} ${s.pct}%`,
+        pending: list.filter(q => q.pct < 100).sort((a, b) => a.pct - b.pct),
+        done: list.filter(q => q.pct >= 100)
+      };
+    }
+    if (HQ_ROOMS[chatKey] && chatKey !== 'cafe') {
+      const rm = HQ_ROOMS[chatKey];
+      const list = roomQuests(chatKey);
+      const s = roomStats(chatKey);
+      return {
+        name: rm.name, pct: s.pct, doneCount: s.done, totalCount: s.total,
+        breakdown: `${rm.name} ${s.pct}%`,
+        pending: list.filter(q => q.pct < 100).sort((a, b) => a.pct - b.pct),
+        done: list.filter(q => q.pct >= 100)
+      };
+    }
+    // Full company snapshot (cafe)
+    const ids = ['yt', 'ig', 'mr', 'cm', 'ceo'];
+    let done = 0, total = 0, sumPct = 0, pending = [];
+    const parts = [];
+    ids.forEach(id => {
+      const st = roomStats(id);
+      done += st.done; total += st.total; sumPct += st.pct;
+      parts.push(`${HQ_ROOMS[id].short} ${st.pct}%`);
+      pending = pending.concat(roomQuests(id).filter(q => q.pct < 100));
+    });
+    pending.sort((a, b) => a.pct - b.pct);
+    return { name: 'mgg 전체', pct: Math.round(sumPct / ids.length), doneCount: done, totalCount: total, breakdown: parts.join(' · '), pending, done: [] };
+  }
+
+  function pickAutoReplies(chatKey, text) {
+    const t = text.toLowerCase();
+    const ctx = getContextSnapshot(chatKey);
+    const roomLead = {
+      cafe: 'pickle', ceo: 'pickle', ig: 'yujin', 'ig-cardnews': 'claude',
+      'ig-tiktok': 'muse', 'ig-blog': 'claude', mr: 'minjae', cm: 'seojun', 'yt-pli': 'harin', 'yt-nells': 'muse'
+    }[chatKey] || 'pickle';
+    const topTodo = ctx.pending[0] ? `${ctx.pending[0].text} (${ctx.pending[0].pct}%)` : '남은 업무 없음!';
+    const secondTodo = ctx.pending[1] ? `${ctx.pending[1].text} (${ctx.pending[1].pct}%)` : '';
+    const replies = [];
+
+    // 1. Progress / status questions ("진행 어디까지", "상황", "몇 %", "어때")
+    if (/어디까지|진행|상황|현황|몇 ?%|진척|보고|어때/.test(t)) {
+      replies.push({
+        who: roomLead,
+        text: `${ctx.name} 지금 평균 ${ctx.pct}% (${ctx.doneCount}/${ctx.totalCount} 완료)예요! ${ctx.breakdown}`
+      });
+      if (ctx.pending.length) {
+        replies.push({
+          who: chatKey === 'yt-nells' ? 'doyoon' : (roomLead === 'pickle' ? 'claude' : 'pickle'),
+          text: `제일 급한 건 "${topTodo}"${secondTodo ? `, 다음은 "${secondTodo}"` : ''}예요!`
+        });
+      }
+      return replies;
+    }
+
+    // 2. Next task / remaining / todo questions ("뭐 남았", "다음 뭐", "할 일", "우선")
+    if (/남았|다음|할 ?일|뭐 ?해야|우선|급한|남은|막힌|병목/.test(t)) {
+      const top3 = ctx.pending.slice(0, 3).map((q, i) => `${i + 1}) ${q.text} (${q.pct}%)`).join('\n');
+      replies.push({
+        who: roomLead,
+        text: ctx.pending.length
+          ? `${ctx.name} 남은 우선순위예요:\n${top3}`
+          : `${ctx.name} 업무는 전부 100% 끝났어요! 🎉`
+      });
+      return replies;
+    }
+
+    // 3. Schedule / calendar / today / tomorrow
+    if (/일정|캘린더|오늘|내일|스케줄|몇 ?시|시간/.test(t)) {
+      const isTomorrow = /내일/.test(t);
+      const dayKey = isTomorrow ? '2026-12-23' : '2026-12-22';
+      const evs = getDayEvents(dayKey).map(e => `${e.time} ${e.text}`).join(' / ');
+      replies.push({
+        who: 'pickle',
+        text: `${isTomorrow ? '내일(12/23 수)' : '오늘(12/22 화)'} 공유 일정이에요: ${evs || '등록된 일정 없음'}`
+      });
+      return replies;
+    }
+
+    // 4. Specific project keywords
+    if (/블루퍼|춤|눈사람|스노우|snowman|넬스|nell|틱톡|쇼츠/.test(t)) {
+      const nells = getContextSnapshot('yt-nells');
+      replies.push({ who: 'muse', text: `넬스 월드팀 현재 ${nells.pct}%예요! 완료 ${nells.doneCount}개(프롬프트 3편) 끝났고, Snowman 로그인·업로드랑 오늘 19시 슬롯 결정만 남았어요.` });
+    } else if (/플리|곡|노래|음악|플레이리스트|playlist/.test(t)) {
+      const pli = getContextSnapshot('yt-pli');
+      replies.push({ who: 'harin', text: `플리팀 지금 ${pli.pct}% 진행 중이에요! (${pli.breakdown})` });
+    } else if (/원고|블로그|뷰티페스타|포스팅|태그/.test(t)) {
+      const bl = getContextSnapshot('ig-blog');
+      replies.push({ who: 'claude', text: `블로그팀 현재 ${bl.pct}% 진행 중이에요! 가장 먼저 손댈 건 "${bl.pending[0] ? bl.pending[0].text : '남은 업무 없음'}"입니다.` });
+    } else if (/카드뉴스|슈틸|리뉴얼|ems|인스타|쓰레드|사주/.test(t)) {
+      const igs = getContextSnapshot(chatKey.startsWith('ig') ? chatKey : 'ig');
+      replies.push({ who: 'claude', text: `${igs.name} 현재 ${igs.pct}%예요! 가장 먼저 손댈 건 "${topTodo}"입니다.` });
+    } else if (/무신사|에이블리|ssg|이마트|스마트스토어|매출|프로모션|md/.test(t)) {
+      const cm = getContextSnapshot('cm');
+      replies.push({ who: 'seojun', text: `커머스팀 지금 ${cm.pct}% 진행 중이에요! 무신사 연 5,000만 트래킹이랑 에이블리·SSG 주간 시트 이어서 챙길게요.` });
+    } else if (/용치마|치이카와|득템|굿즈|예약|도착/.test(t)) {
+      replies.push({ who: 'pickle', text: '도착 축하드려요! 21시 입장 전 신분증 원본·카드 준비하시고 득템 잔뜩 하세요 🎉' });
+    } else if (/커피|라떼|카페|배고|간식|쉬자/.test(t)) {
+      replies.push({ who: 'barista', text: '대표님 주문 접수했어요! 아이스 바닐라 라떼 진하게 내릴게요 ☕' });
+    } else {
+      replies.push({
+        who: roomLead,
+        text: `네 대표님! 지금 ${ctx.name}은(는) ${ctx.pct}% 진행 중이에요. "${topTodo}"부터 밀어볼까요?`
+      });
+    }
+    return replies;
+  }
+
+  function bindChatEvents(root, chatKey) {
+    const box = document.getElementById('chat-box');
+    if (box) box.scrollTop = box.scrollHeight;
+
+    root.querySelectorAll('[data-sender]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chatSender = btn.dataset.sender;
+        saveNav();
+        render(false);
+      });
+    });
+
+    root.querySelectorAll('[data-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById('chat-input');
+        const form = document.getElementById('chat-form');
+        if (!input || !form) return;
+        input.value = btn.dataset.quick;
+        if (typeof form.requestSubmit === 'function') form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { cancelable: true }));
+      });
+    });
+
+    const pickleBtn = document.getElementById('pickle-send-btn');
+    function sendToPickleInbox(rawText) {
+      const text = (rawText || '').trim();
+      if (!text) return;
+      const ctx = getContextSnapshot(chatKey);
+      const ts = Date.now();
+      const id = chatKey + '-m' + ts;
+      localStorage.setItem('mgg-v4-chat-' + chatKey + '-' + id, JSON.stringify({
+        id, ts, who: 'minjin', text: '📬 [피클 요청] ' + text, time: nowHHMM()
+      }));
+      render(false);
+      scrollChatBottom();
+      fetch('api/pickle-inbox', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ room: chatKey, roomName: ctx.name, message: text })
+      })
+        .then(r => r.json())
+        .then(d => {
+          const rts = Date.now();
+          const rid = chatKey + '-p' + rts;
+          const msg = (d && d.ok)
+            ? '피클 업무함에 바로 담았어요! 확인해서 실제 작업 처리하고 여기로 답 드릴게요 (최대 10분 안). 🥒'
+            : '전달 중 오류가 났어요. 잠시 후 다시 눌러 주세요!';
+          localStorage.setItem('mgg-v4-chat-' + chatKey + '-' + rid, JSON.stringify({
+            id: rid, ts: rts, who: 'pickle', text: msg, time: nowHHMM()
+          }));
+          showToast(d && d.ok ? '📬 피클 업무함 전달 완료!' : '전달 실패');
+          render(false);
+          scrollChatBottom();
+        })
+        .catch(() => showToast('피클 전달 중 연결 오류'));
+    }
+    if (pickleBtn) {
+      pickleBtn.addEventListener('click', () => {
+        const input = document.getElementById('chat-input');
+        if (!input || !input.value.trim()) {
+          showToast('보낼 지시 내용을 먼저 입력해 주세요!');
+          return;
+        }
+        const val = input.value.trim();
+        input.value = '';
+        sendToPickleInbox(val);
+      });
+    }
+
+    const form = document.getElementById('chat-form');
+    if (form) {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        if (text.startsWith('/피클 ') || text.startsWith('/pickle ')) {
+          input.value = '';
+          sendToPickleInbox(text.replace(/^\/(피클|pickle)\s+/i, ''));
+          return;
+        }
+        const senderNow = chatSender;
+        const ts = Date.now();
+        const id = chatKey + '-m' + ts;
+        localStorage.setItem('mgg-v4-chat-' + chatKey + '-' + id, JSON.stringify({
+          id, ts, who: senderNow, text, time: nowHHMM()
+        }));
+        render(false);
+        scrollChatBottom();
+
+        /* Trigger REAL AI execution via backend (Claude API), with graceful local fallback! */
+        if (senderNow === 'minjin') {
+          const ctx = getContextSnapshot(chatKey);
+          const leadId = {
+            cafe: 'pickle', ceo: 'claude', ig: 'claude', 'ig-cardnews': 'claude',
+            'ig-tiktok': 'muse', 'ig-blog': 'claude', mr: 'claude', cm: 'seojun',
+            'yt-pli': 'harin', 'yt-nells': 'muse'
+          }[chatKey] || 'claude';
+          const lead = STAFF[leadId] || STAFF.claude;
+          const history = getChatMsgs(chatKey).slice(-8).map(m => ({ who: m.who, text: m.text }));
+          const ctxText = [
+            `팀명: ${ctx.name}`,
+            `평균 진행률: ${ctx.pct}% (${ctx.doneCount}/${ctx.totalCount} 완료)`,
+            ctx.breakdown ? `세부: ${ctx.breakdown}` : '',
+            ctx.pending.length ? `남은 업무:\n` + ctx.pending.slice(0, 6).map(q => `- ${q.text} (${q.pct}%)`).join('\n') : '남은 업무: 없음',
+            `오늘 일정(12/22 화): 12:00 Snowman 업로드 (로그인 대기) / 19:00 블루퍼 릴 vs 춤 스토리 슬롯 / 21:00 용치마 방문`
+          ].filter(Boolean).join('\n');
+
+          const boxNow = document.getElementById('chat-box');
+          let typingEl = null;
+          if (boxNow) {
+            typingEl = document.createElement('div');
+            typingEl.className = 'chat-msg';
+            typingEl.innerHTML = `<div class="chat-av" style="background:${lead.bg}">${esc(lead.initial)}</div><div class="chat-body"><div class="chat-name">${esc(lead.name)} · ${esc(lead.role)}</div><div class="chat-bubble" style="opacity:.7">업무 처리 중이에요… ✍️</div></div>`;
+            boxNow.appendChild(typingEl);
+            boxNow.scrollTop = boxNow.scrollHeight;
+          }
+
+          fetch('api/chat', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              room: chatKey,
+              roomName: ctx.name,
+              staffId: leadId,
+              staffName: lead.name,
+              staffRole: lead.role,
+              context: ctxText,
+              history,
+              message: text
+            })
+          })
+            .then(r => r.json().then(d => ({ ok: r.ok, d })))
+            .then(({ ok, d }) => {
+              if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
+              if (ok && d && d.ok && d.reply) {
+                const rts = Date.now();
+                const rid = chatKey + '-r' + rts;
+                localStorage.setItem('mgg-v4-chat-' + chatKey + '-' + rid, JSON.stringify({
+                  id: rid, ts: rts, who: leadId, text: d.reply, time: nowHHMM()
+                }));
+                let toastMsg = `${lead.name} 업무 보고 도착 ✅`;
+                if (d.progress_delta && d.progress_delta > 0 && ctx.pending[0]) {
+                  const target = ctx.pending[0];
+                  const nextPct = Math.min(100, target.pct + d.progress_delta);
+                  setPct(target.id, nextPct);
+                  toastMsg = `${lead.name} 완료 · 진행률 +${d.progress_delta}%!`;
+                }
+                if (d.new_task) {
+                  const nts = Date.now();
+                  const scopeKey = chatKey === 'ig' ? 'ig-main' : chatKey;
+                  localStorage.setItem(`mgg-v4-custom-${scopeKey}-ai${nts}`, JSON.stringify({
+                    id: `ai${nts}`, text: d.new_task, owner: lead.name, pct: 0
+                  }));
+                }
+                showToast(toastMsg);
+                render(false);
+                scrollChatBottom();
+                return;
+              }
+              throw new Error((d && d.message) || 'ai_unavailable');
+            })
+            .catch(() => {
+              if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
+              const replies = pickAutoReplies(chatKey, text);
+              replies.forEach((rep, idx) => {
+                setTimeout(() => {
+                  const rts = Date.now() + idx;
+                  const rid = chatKey + '-r' + rts;
+                  localStorage.setItem('mgg-v4-chat-' + chatKey + '-' + rid, JSON.stringify({
+                    id: rid, ts: rts, who: rep.who, text: rep.text, time: nowHHMM()
+                  }));
+                  showToast(`${STAFF[rep.who].name}님의 답장 도착 💬`);
+                  render(false);
+                  scrollChatBottom();
+                }, 400 + idx * 650);
+              });
+            });
+        }
+      });
+    }
+  }
+
+  function findDefaultPct(id) {
+    for (const k of Object.keys(HQ_ROOMS)) {
+      const found = (HQ_ROOMS[k].tasks || []).find(q => q.id === id);
+      if (found) return found.pct;
+    }
+    for (const subId of Object.keys(IG_SUBTEAMS)) {
+      const found = (IG_SUBTEAMS[subId].tasks || []).find(q => q.id === id);
+      if (found) return found.pct;
+    }
+    for (const chId of Object.keys(YT_CHANNELS)) {
+      for (const stId of Object.keys(STAGES)) {
+        const found = (YT_CHANNELS[chId].tasks[stId] || []).find(q => q.id === id);
+        if (found) return found.pct;
+      }
+    }
+    return 0;
+  }
+
+  /* Right-side detail panel */
+  function renderDetail() {
+    const root = document.getElementById('detail-root');
+
+    /* YouTube Hub overview */
+    if (view === 'yt' || (view === 'hq' && activeHqRoom === 'yt')) {
+      const stYt = roomStats('yt');
+      const cards = ['pli', 'nells'].map(chId => {
+        const ch = YT_CHANNELS[chId];
+        const s = channelStats(chId);
+        return `
+          <button class="jump-card" data-jump-ch="${chId}" type="button" style="border-color:${ch.soft};">
+            <div class="jump-title" style="color:${ch.ink}">
+              <span>${ch.emoji} ${ch.name}</span>
+              <span style="font-family:var(--font-body);font-size:12.5px;font-weight:800;">${s.pct}%</span>
+            </div>
+            <div class="jump-desc">${ch.desc}</div>
+            <div class="quest-track" style="height:7px;margin-top:2px;"><div class="quest-fill" style="width:${s.pct}%;background:${ch.stroke}"></div></div>
+          </button>
+        `;
+      }).join('');
+
+      root.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <h2 class="detail-title" style="color:var(--yt-ink)">🎬 유튜브팀</h2>
+            <p class="detail-sub">플리팀과 넬스 월드팀 방을 눌러 기획·제작·실행 오피스로 입장!</p>
+          </div>
+          <span class="badge" style="background:var(--yt-soft);color:var(--yt-ink)">진행 ${stYt.pct}%</span>
+        </div>
+        <div class="channel-jump-grid">${cards}</div>
+        <div class="hint-box">각 팀 방에 들어가면 <strong>퀘스트 진행바 · 팀원 채팅 · 메모</strong>를 바로 쓸 수 있어요</div>
+      `;
+      root.querySelectorAll('[data-jump-ch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          view = btn.dataset.jumpCh;
+          activeStage = 'plan';
+          activeTab = 'quest';
+          saveNav();
+          render(true);
+        });
+      });
+      return;
+    }
+
+    /* Cafe Lounge (full-office messenger!) */
+    if (view === 'hq' && activeHqRoom === 'cafe') {
+      const rm = HQ_ROOMS.cafe;
+      root.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <h2 class="detail-title" style="color:${rm.ink}">${rm.emoji} ${rm.name}</h2>
+            <p class="detail-sub">${rm.desc}</p>
+          </div>
+          <span class="badge" style="background:${rm.soft};color:${rm.ink}">전사 채팅</span>
+        </div>
+        ${buildChatHtml('cafe', ['minjin', 'pickle', 'claude', 'chatgpt', 'muse', 'harin', 'yujin', 'seojun', 'barista'], rm.stroke)}
+      `;
+      bindChatEvents(root, 'cafe');
+      return;
+    }
+
+    /* HQ rooms with tabs: ceo, ig, mr, cm */
+    if (view === 'hq') {
+      const rm = HQ_ROOMS[activeHqRoom];
+      const st = roomStats(rm.id);
+      const list = roomQuests(rm.id);
+      const memo = localStorage.getItem('mgg-v4-memo-' + rm.id) || '';
+
+      let bodyHtml = '';
+      if (activeTab === 'quest') {
+        bodyHtml = `
+          <div class="quest-list">${buildQuestListHtml(list, rm.stroke)}</div>
+          <form class="add-form" id="add-form">
+            <input class="add-input" id="add-input" type="text" placeholder="${rm.short} 새 업무 추가..." maxlength="60" autocomplete="off">
+            <button class="add-btn" style="background:${rm.stroke}" type="submit">추가</button>
+          </form>
+        `;
+      } else if (activeTab === 'chat') {
+        bodyHtml = buildChatHtml(rm.id, ['minjin', ...rm.staff.filter(x => x !== 'minjin')], rm.stroke);
+      } else {
+        const staffHtml = rm.staff.map(id => {
+          const sp = STAFF[id];
+          return `
+            <div class="member-chip">
+              <div class="chat-av" style="background:${sp.bg}">${esc(sp.initial)}</div>
+              <div><div class="m-name">${esc(sp.name)}</div><div class="m-role">${esc(sp.role)}</div></div>
+            </div>
+          `;
+        }).join('');
+        bodyHtml = `
+          <div>
+            <div class="sec-label">부서 멤버</div>
+            <div class="member-grid">${staffHtml}</div>
+          </div>
+          <div>
+            <div class="sec-label">부서 메모</div>
+            <textarea class="memo-input" id="room-memo" placeholder="아이디어, 일정, 결정 사항 메모...">${esc(memo)}</textarea>
+            <div class="memo-note">자동 저장돼요</div>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <h2 class="detail-title" style="color:${rm.ink}">${rm.emoji} ${rm.name}</h2>
+            <p class="detail-sub">${rm.desc}</p>
+          </div>
+          <span class="badge" style="background:${rm.soft};color:${rm.ink}">${st.pct}% · ${st.done}/${st.total}</span>
+        </div>
+        <div class="panel-tabs">
+          <button class="panel-tab ${activeTab === 'quest' ? 'active' : ''}" data-tab="quest" type="button">📊 퀘스트</button>
+          <button class="panel-tab ${activeTab === 'chat' ? 'active' : ''}" data-tab="chat" type="button">💬 팀 채팅</button>
+          <button class="panel-tab ${activeTab === 'team' ? 'active' : ''}" data-tab="team" type="button">👥 멤버·메모</button>
+        </div>
+        ${bodyHtml}
+      `;
+
+      root.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          saveNav();
+          render(false);
+        });
+      });
+
+      if (activeTab === 'quest') bindQuestEvents(root, rm.id);
+      if (activeTab === 'chat') bindChatEvents(root, rm.id);
+      if (activeTab === 'team') {
+        document.getElementById('room-memo').addEventListener('input', e => {
+          localStorage.setItem('mgg-v4-memo-' + rm.id, e.target.value);
+        });
+      }
+      return;
+    }
+
+    /* SNS & Auto-Publishing sub-team detail ('ig') */
+    if (view === 'ig') {
+      const sub = IG_SUBTEAMS[activeIgSub];
+      const st = igSubStats(sub.id);
+      const list = getIgSubQuests(sub.id);
+      const scopeKey = `ig-${sub.id}`;
+      const chatKey = sub.id === 'main' ? 'ig' : `ig-${sub.id}`;
+      const memo = localStorage.getItem('mgg-v4-memo-' + scopeKey) || '';
+
+      let bodyHtml = '';
+      if (activeTab === 'quest') {
+        bodyHtml = `
+          <div class="quest-list">${buildQuestListHtml(list, sub.stroke)}</div>
+          <form class="add-form" id="add-form">
+            <input class="add-input" id="add-input" type="text" placeholder="${sub.short} 새 업무 추가..." maxlength="60" autocomplete="off">
+            <button class="add-btn" style="background:${sub.stroke}" type="submit">추가</button>
+          </form>
+        `;
+      } else if (activeTab === 'chat') {
+        bodyHtml = buildChatHtml(chatKey, ['minjin', ...sub.staff.filter(x => x !== 'minjin')], sub.stroke);
+      } else {
+        const staffHtml = sub.staff.map(id => {
+          const sp = STAFF[id];
+          return `
+            <div class="member-chip">
+              <div class="chat-av" style="background:${sp.bg}">${esc(sp.initial)}</div>
+              <div><div class="m-name">${esc(sp.name)}</div><div class="m-role">${esc(sp.role)}</div></div>
+            </div>
+          `;
+        }).join('');
+        bodyHtml = `
+          <div>
+            <div class="sec-label">함께하는 팀원</div>
+            <div class="member-grid">${staffHtml}</div>
+          </div>
+          <div>
+            <div class="sec-label">${sub.short} 메모</div>
+            <textarea class="memo-input" id="room-memo" placeholder="템플릿, 발행 스케줄, 해시태그 메모...">${esc(memo)}</textarea>
+            <div class="memo-note">자동 저장돼요</div>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <h2 class="detail-title" style="color:${sub.ink}">${sub.emoji} ${sub.name}</h2>
+            <p class="detail-sub">${sub.desc}</p>
+          </div>
+          <span class="badge" style="background:${sub.soft};color:${sub.ink}">${st.pct}% · ${st.done}/${st.total}</span>
+        </div>
+        <div class="panel-tabs">
+          <button class="panel-tab ${activeTab === 'quest' ? 'active' : ''}" data-tab="quest" type="button">📊 퀘스트</button>
+          <button class="panel-tab ${activeTab === 'chat' ? 'active' : ''}" data-tab="chat" type="button">💬 팀 채팅</button>
+          <button class="panel-tab ${activeTab === 'team' ? 'active' : ''}" data-tab="team" type="button">👥 멤버·메모</button>
+        </div>
+        ${bodyHtml}
+      `;
+
+      root.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          saveNav();
+          render(false);
+        });
+      });
+
+      if (activeTab === 'quest') bindQuestEvents(root, scopeKey);
+      if (activeTab === 'chat') bindChatEvents(root, chatKey);
+      if (activeTab === 'team') {
+        document.getElementById('room-memo').addEventListener('input', e => {
+          localStorage.setItem('mgg-v4-memo-' + scopeKey, e.target.value);
+        });
+      }
+      return;
+    }
+
+    /* YouTube channel stage detail ('pli' or 'nells' + activeStage) */
+    const ch = YT_CHANNELS[view];
+    const stObj = STAGES[activeStage];
+    const accent = ch.stageColors[activeStage];
+    const scopeKey = `yt-${ch.id}-${stObj.id}`;
+    const chatKey = `yt-${ch.id}`;
+    const list = getStageQuests(ch.id, stObj.id);
+    const st = stageStats(ch.id, stObj.id);
+    const memo = localStorage.getItem('mgg-v4-memo-' + scopeKey) || '';
+
+    let bodyHtml = '';
+    if (activeTab === 'quest') {
+      bodyHtml = `
+        <div class="quest-list">${buildQuestListHtml(list, accent)}</div>
+        <form class="add-form" id="add-form">
+          <input class="add-input" id="add-input" type="text" placeholder="${ch.short} ${stObj.name} 업무 추가..." maxlength="60" autocomplete="off">
+          <button class="add-btn" style="background:${accent}" type="submit">추가</button>
+        </form>
+      `;
+    } else if (activeTab === 'chat') {
+      const senders = ch.id === 'pli' ? ['minjin', 'harin', 'chatgpt', 'doyoon', 'pickle'] : ['minjin', 'muse', 'doyoon', 'chatgpt', 'pickle'];
+      bodyHtml = buildChatHtml(chatKey, senders, accent);
+    } else {
+      const senders = ch.id === 'pli' ? ['minjin', 'harin', 'chatgpt', 'doyoon'] : ['minjin', 'muse', 'doyoon', 'chatgpt'];
+      const staffHtml = senders.map(id => {
+        const sp = STAFF[id];
+        return `
+          <div class="member-chip">
+            <div class="chat-av" style="background:${sp.bg}">${esc(sp.initial)}</div>
+            <div><div class="m-name">${esc(sp.name)}</div><div class="m-role">${esc(sp.role)}</div></div>
+          </div>
+        `;
+      }).join('');
+      bodyHtml = `
+        <div>
+          <div class="sec-label">함께하는 팀원</div>
+          <div class="member-grid">${staffHtml}</div>
+        </div>
+        <div>
+          <div class="sec-label">${ch.short} · ${stObj.name} 메모</div>
+          <textarea class="memo-input" id="room-memo" placeholder="아이디어, 대본, 업로드 시간 메모...">${esc(memo)}</textarea>
+          <div class="memo-note">자동 저장돼요</div>
+        </div>
+      `;
+    }
+
+    root.innerHTML = `
+      <div class="detail-head">
+        <div>
+          <h2 class="detail-title" style="color:${ch.ink}">${ch.name} · ${stObj.emoji} ${stObj.name}</h2>
+          <p class="detail-sub">${ch.desc} — ${stObj.desc}</p>
+        </div>
+        <span class="badge" style="background:${ch.soft};color:${ch.ink}">${st.pct}% · ${st.done}/${st.total}</span>
+      </div>
+      <div class="panel-tabs">
+        <button class="panel-tab ${activeTab === 'quest' ? 'active' : ''}" data-tab="quest" type="button">📊 퀘스트</button>
+        <button class="panel-tab ${activeTab === 'chat' ? 'active' : ''}" data-tab="chat" type="button">💬 팀 채팅</button>
+        <button class="panel-tab ${activeTab === 'team' ? 'active' : ''}" data-tab="team" type="button">👥 멤버·메모</button>
+      </div>
+      ${bodyHtml}
+    `;
+
+    root.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        saveNav();
+        render(false);
+      });
+    });
+
+    if (activeTab === 'quest') bindQuestEvents(root, scopeKey);
+    if (activeTab === 'chat') bindChatEvents(root, chatKey);
+    if (activeTab === 'team') {
+      document.getElementById('room-memo').addEventListener('input', e => {
+        localStorage.setItem('mgg-v4-memo-' + scopeKey, e.target.value);
+      });
+    }
+  }
+
+  /* Shared All-Team Daily Tasks & Weekly Calendar */
+  const DAILY_SEED = [
+    { id: 'd-1', text: 'Snowman 유튜브 스튜디오 로그인·업로드', tag: '넬스 월드', color: '#5856A8', done: false },
+    { id: 'd-2', text: '19:00 슬롯 확정 (블루퍼 릴 vs 춤 스토리)', tag: '넬스 월드', color: '#5856A8', done: false },
+    { id: 'd-3', text: '블루퍼 릴 BGM · 웃음소리 청취 확인', tag: '제작', color: '#B04868', done: false },
+    { id: 'd-4', text: '슈틸루스터 인스타 리뉴얼 UI 시안 검토', tag: '인스타', color: '#6652A8', done: false },
+    { id: 'd-5', text: '스마트스토어 · 무신사 목표 현황 점검', tag: '커머스', color: '#3A739C', done: false },
+    { id: 'd-6', text: '21:00 치이카와샵 용산점 방문 (20:50 대기)', tag: '개인', color: '#8A6A46', done: false }
+  ];
+
+  const WEEK_DAYS = [
+    { key: '2026-12-21', dow: '월', num: '21', isToday: false },
+    { key: '2026-12-22', dow: '화', num: '22', isToday: true  },
+    { key: '2026-12-23', dow: '수', num: '23', isToday: false },
+    { key: '2026-12-24', dow: '목', num: '24', isToday: false },
+    { key: '2026-12-25', dow: '금', num: '25', isToday: false },
+    { key: '2026-12-26', dow: '토', num: '26', isToday: false },
+    { key: '2026-12-27', dow: '일', num: '27', isToday: false }
+  ];
+
+  const WEEK_EVENTS_SEED = {
+    '2026-12-21': [
+      { id: 'ev-21-1', time: '10:00', text: '주간 키워드 · 샤오홍슈 검색어 점검', team: '시장조사', color: '#2E7360' },
+      { id: 'ev-21-2', time: '15:00', text: '무신사 · 에이블리 MD 소통 로그 정리', team: '커머스', color: '#3A739C' }
+    ],
+    '2026-12-22': [
+      { id: 'ev-22-1', time: '12:00', text: 'Snowman 업로드 (로그인 대기)', team: '넬스 월드', color: '#5856A8' },
+      { id: 'ev-22-2', time: '19:00', text: '블루퍼 릴 vs 춤 스토리 슬롯 발행', team: '유튜브·틱톡', color: '#2F8A8C' },
+      { id: 'ev-22-3', time: '21:00', text: '용치마 방문 (20:50 매장 입구 대기)', team: '민진 대표', color: '#8A6A46' }
+    ],
+    '2026-12-23': [
+      { id: 'ev-23-1', time: '12:00', text: 'Snowmen Move When You Blink 발행', team: '넬스 월드', color: '#5856A8' },
+      { id: 'ev-23-2', time: '16:00', text: '인스타 카드뉴스 자동발행 스케줄 점검', team: '카드뉴스', color: '#C46D48' },
+      { id: 'ev-23-3', time: '19:00', text: '$1 vs $1M Christmas House 발행', team: '넬스 월드', color: '#5856A8' }
+    ],
+    '2026-12-24': [
+      { id: 'ev-24-1', time: '14:00', text: '슈틸루스터 UI · EMS 벨트 소재 확정', team: '인스타', color: '#6652A8' },
+      { id: 'ev-24-2', time: '20:00', text: '겨울밤 Playlist 신규 영상 발행', team: '플리팀', color: '#B04868' }
+    ],
+    '2026-12-25': [
+      { id: 'ev-25-1', time: '12:00', text: '크리스마스 숏폼 · 틱톡 특집 발행', team: '틱톡·유튜브', color: '#2F8A8C' },
+      { id: 'ev-25-2', time: '18:00', text: '주간 채널 매출 집계 (무신사 연 5,000만)', team: '커머스', color: '#3A739C' }
+    ],
+    '2026-12-26': [
+      { id: 'ev-26-1', time: '13:00', text: '쿠키 마을 이야기 · 채널 분석 정리', team: '넬스 월드', color: '#5856A8' }
+    ],
+    '2026-12-27': [
+      { id: 'ev-27-1', time: '17:00', text: '주간 성과 분석 리포트 · 다음 주 프롬프트 팩', team: '전사 공유', color: '#3E8A78' }
+    ]
+  };
+
+  let selectedDay = sessionStorage.getItem('mgg-v6-day') || '2026-12-22';
+  if (!WEEK_DAYS.some(d => d.key === selectedDay)) selectedDay = '2026-12-22';
+
+  function getDailyItems() {
+    const base = DAILY_SEED.map(d => ({
+      ...d,
+      done: localStorage.getItem('mgg-v6-daily-done-' + d.id) === '1'
+    }));
+    const custom = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('mgg-v6-daily-add-')) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.id && item.text) {
+            custom.push({
+              ...item,
+              done: localStorage.getItem('mgg-v6-daily-done-' + item.id) === '1',
+              custom: true
+            });
+          }
+        } catch (e) {}
+      }
+    }
+    custom.sort((a, b) => a.id.localeCompare(b.id));
+    return base.concat(custom);
+  }
+
+  function getDayEvents(dayKey) {
+    const base = WEEK_EVENTS_SEED[dayKey] || [];
+    const custom = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('mgg-v6-ev-' + dayKey + '-')) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.id && item.text) custom.push({ ...item, custom: true });
+        } catch (e) {}
+      }
+    }
+    custom.sort((a, b) => a.id.localeCompare(b.id));
+    return base.concat(custom);
+  }
+
+  function renderSharedCalendar() {
+    const root = document.getElementById('shared-cal-root');
+    if (!root) return;
+
+    const daily = getDailyItems();
+    const dailyDone = daily.filter(x => x.done).length;
+    const dailyHtml = daily.map(item => `
+      <div class="daily-row ${item.done ? 'done' : ''}">
+        <button class="daily-btn" data-dtoggle="${esc(item.id)}" type="button" aria-pressed="${item.done}">
+          <span class="daily-dot" style="${item.done ? `background:${item.color};border-color:${item.color};` : ''}">${item.done ? '✓' : ''}</span>
+          <span class="daily-label">${esc(item.text)}</span>
+        </button>
+        <span class="daily-tag">${esc(item.tag)}</span>
+        ${item.custom ? `<button class="del-btn" data-ddel="${esc(item.id)}" type="button" aria-label="삭제">×</button>` : ''}
+      </div>
+    `).join('');
+
+    const dayStripHtml = WEEK_DAYS.map(d => {
+      const evs = getDayEvents(d.key);
+      const act = selectedDay === d.key;
+      const dots = evs.slice(0, 3).map(e => `<span class="day-dot" style="background:${act ? 'var(--surface)' : e.color}"></span>`).join('');
+      return `
+        <button class="day-btn ${d.isToday ? 'is-today' : ''} ${act ? 'active' : ''}" data-day="${d.key}" type="button">
+          <span class="day-dow">${d.dow}</span>
+          <span class="day-num">${d.num}</span>
+          <span class="day-dots">${dots}</span>
+        </button>
+      `;
+    }).join('');
+
+    const dayMeta = WEEK_DAYS.find(d => d.key === selectedDay);
+    const evs = getDayEvents(selectedDay);
+    const evHtml = evs.map(e => `
+      <div class="event-row">
+        <span class="event-time" style="background:${e.color}">${esc(e.time)}</span>
+        <span class="event-text">${esc(e.text)}</span>
+        <span class="event-team">${esc(e.team)}</span>
+        ${e.custom ? `<button class="del-btn" data-evdel="${esc(e.id)}" type="button" aria-label="삭제">×</button>` : ''}
+      </div>
+    `).join('') || '<div class="hint-box">등록된 일정이 없어요</div>';
+
+    root.innerHTML = `
+      <div class="cal-card">
+        <div class="cal-head">
+          <h2 class="cal-title">✅ 오늘의 일일 업무</h2>
+          <span class="cal-sub">12/22(화) · ${dailyDone}/${daily.length} 완료</span>
+        </div>
+        <div class="daily-list">${dailyHtml}</div>
+        <form class="add-form" id="daily-add-form">
+          <input class="add-input" id="daily-add-input" type="text" placeholder="오늘 할 일 추가 (전사 공유)..." maxlength="60" autocomplete="off">
+          <button class="add-btn" style="background:#3A2D28" type="submit">추가</button>
+        </form>
+      </div>
+
+      <div class="cal-card">
+        <div class="cal-head">
+          <h2 class="cal-title">📅 공유 주간 캘린더</h2>
+          <span class="cal-sub">전 팀 공통 · 12월 4주차</span>
+        </div>
+        <div class="week-strip">${dayStripHtml}</div>
+        <div class="sec-label" style="margin:2px 0 0;">12/${dayMeta.num}(${dayMeta.dow}) ${dayMeta.isToday ? '· 오늘' : ''} 일정 (${evs.length}건)</div>
+        <div class="event-list">${evHtml}</div>
+        <form class="add-form" id="ev-add-form">
+          <input class="add-input" id="ev-time-input" type="text" placeholder="시간" value="15:00" maxlength="5" style="flex:0 0 68px;text-align:center;">
+          <input class="add-input" id="ev-text-input" type="text" placeholder="12/${dayMeta.num} 공유 일정 추가..." maxlength="60" autocomplete="off">
+          <button class="add-btn" style="background:#5856A8" type="submit">추가</button>
+        </form>
+      </div>
+    `;
+
+    root.querySelectorAll('[data-dtoggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.dtoggle;
+        const cur = btn.getAttribute('aria-pressed') === 'true';
+        localStorage.setItem('mgg-v6-daily-done-' + id, cur ? '0' : '1');
+        if (!cur) showToast('일일 업무 완료! ✓');
+        renderSharedCalendar();
+      });
+    });
+
+    root.querySelectorAll('[data-ddel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.ddel;
+        localStorage.removeItem('mgg-v6-daily-add-' + id);
+        localStorage.removeItem('mgg-v6-daily-done-' + id);
+        renderSharedCalendar();
+      });
+    });
+
+    document.getElementById('daily-add-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('daily-add-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const id = 'da' + Date.now();
+      localStorage.setItem('mgg-v6-daily-add-' + id, JSON.stringify({ id, text, tag: '공유', color: '#8A6A46' }));
+      renderSharedCalendar();
+    });
+
+    root.querySelectorAll('[data-day]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedDay = btn.dataset.day;
+        sessionStorage.setItem('mgg-v6-day', selectedDay);
+        renderSharedCalendar();
+      });
+    });
+
+    root.querySelectorAll('[data-evdel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        localStorage.removeItem('mgg-v6-ev-' + selectedDay + '-' + btn.dataset.evdel);
+        renderSharedCalendar();
+      });
+    });
+
+    document.getElementById('ev-add-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const tInput = document.getElementById('ev-time-input');
+      const xInput = document.getElementById('ev-text-input');
+      const text = xInput.value.trim();
+      if (!text) return;
+      const time = (tInput.value || '15:00').trim();
+      const id = 'ev' + Date.now();
+      localStorage.setItem('mgg-v6-ev-' + selectedDay + '-' + id, JSON.stringify({
+        id, time, text, team: '공유', color: '#5856A8'
+      }));
+      renderSharedCalendar();
+    });
+  }
+
+  function render(scrollToDetail) {
+    renderHUD();
+    renderStage();
+    renderQuickGrid();
+    renderDetail();
+    renderSharedCalendar();
+    if (scrollToDetail && window.innerWidth < 900 && view !== 'yt') {
+      document.getElementById('detail-root').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  render(false);
+})();
+</script>
+
+<script>
+(function() {
+  const modal = document.getElementById('ai-modal');
+  const openBtn = document.getElementById('open-ai-modal');
+  const heroBtn = document.getElementById('hero-ai-btn');
+  const closeBtn = document.getElementById('close-ai-modal');
+  const saveBtn = document.getElementById('save-ai-keys');
+  const dot = document.getElementById('ai-status-dot');
+  const label = document.getElementById('ai-status-label');
+  const pills = document.getElementById('modal-status-pills');
+
+  async function refreshAiStatus() {
+    try {
+      const r = await fetch('/api/status');
+      if (!r.ok) return;
+      const d = await r.json();
+      const cOn = !!(d.providers && d.providers.anthropic);
+      const gOn = !!(d.providers && d.providers.gemini);
+      if (cOn || gOn) {
+        dot.classList.add('on');
+        openBtn.classList.add('live');
+        label.textContent = cOn && gOn ? 'Claude · Gemini 연결됨' : (cOn ? 'Claude 연결됨' : 'Gemini 연결됨');
+      } else {
+        dot.classList.remove('on');
+        openBtn.classList.remove('live');
+        label.textContent = 'AI 키 연결하기';
+      }
+      pills.innerHTML =
+        `<span class="nav-pill-btn ${cOn ? 'live' : ''}">Claude: ${cOn ? '연결됨' : '미설정'}</span>` +
+        `<span class="nav-pill-btn ${gOn ? 'live' : ''}">Gemini: ${gOn ? '연결됨' : '미설정'}</span>`;
+    } catch (e) {}
+  }
+
+  function openModal() { modal.classList.add('open'); refreshAiStatus(); }
+  function closeModal() { modal.classList.remove('open'); }
+  openBtn.addEventListener('click', openModal);
+  heroBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  saveBtn.addEventListener('click', async () => {
+    const anthropic = document.getElementById('key-anthropic').value.trim();
+    const gemini = document.getElementById('key-gemini').value.trim();
+    if (!anthropic && !gemini) { closeModal(); return; }
+    saveBtn.textContent = '저장 중...';
+    try {
+      const r = await fetch('/api/keys', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ anthropic, gemini })
+      });
+      if (r.ok) {
+        document.getElementById('key-anthropic').value = '';
+        document.getElementById('key-gemini').value = '';
+        await refreshAiStatus();
+        saveBtn.textContent = '연결 완료! ✓';
+        setTimeout(() => { saveBtn.textContent = '저장하고 연결하기'; closeModal(); }, 700);
+        return;
+      }
+    } catch (e) {}
+    saveBtn.textContent = '저장하고 연결하기';
+  });
+
+  async function pollPickleReplies() {
+    try {
+      const r = await fetch('/api/pickle-inbox?status=done');
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d || !Array.isArray(d.items)) return;
+      let changed = false;
+      d.items.forEach(item => {
+        if (!item || !item.id || !item.reply) return;
+        const room = item.room || 'cafe';
+        const seenKey = 'mgg-v4-chat-' + room + '-' + room + '-pkdone-' + item.id;
+        if (localStorage.getItem(seenKey)) return;
+        const ts = item.acked_at || Date.now();
+        const hh = new Date(ts);
+        const timeStr = String(hh.getHours()).padStart(2, '0') + ':' + String(hh.getMinutes()).padStart(2, '0');
+        localStorage.setItem(seenKey, JSON.stringify({
+          id: room + '-pkdone-' + item.id,
+          ts,
+          who: 'pickle',
+          text: '✅ [피클 완료] ' + item.reply,
+          time: timeStr
+        }));
+        changed = true;
+      });
+      if (changed && typeof window.render === 'function') {
+        window.render(false);
+      }
+    } catch (e) {}
+  }
+
+  refreshAiStatus();
+  pollPickleReplies();
+  setInterval(pollPickleReplies, 20000);
+})();
+</script>
+
+<!-- Floating ChannelTalk-style AI Assistant Widget -->
+<style>
+  .mgg-dock-fab {
+    position: fixed; right: 22px; bottom: 22px; z-index: 9990;
+    width: 56px; height: 56px; border-radius: 999px; border: 1px solid rgba(0,0,0,.06);
+    background: #ffffff; color: #18181b;
+    box-shadow: 0 12px 32px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 23px; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .mgg-dock-fab:hover { transform: scale(1.06); box-shadow: 0 16px 38px rgba(0,0,0,.2); }
+  .mgg-dock-badge {
+    position: absolute; top: 2px; right: 2px; width: 14px; height: 14px;
+    border-radius: 999px; background: #22c55e; border: 2.5px solid #fff;
+  }
+  .mgg-dock-panel {
+    position: fixed; right: 22px; bottom: 90px; z-index: 9990;
+    width: min(376px, calc(100vw - 24px)); height: min(600px, calc(100vh - 118px));
+    background: #ffffff; border-radius: 26px;
+    box-shadow: 0 24px 64px rgba(0,0,0,.18), 0 4px 16px rgba(0,0,0,.06);
+    border: 1px solid rgba(0,0,0,.05);
+    display: none; flex-direction: column; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+  }
+  .mgg-dock-panel.open { display: flex; animation: mggDockPop .18s ease-out; }
+  @keyframes mggDockPop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .mgg-dock-hdr {
+    padding: 18px 20px 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .mgg-dock-title { font-size: 19px; font-weight: 800; color: #18181b; letter-spacing: -.02em; }
+  .mgg-dock-sub { font-size: 12px; color: #71717a; margin-top: 2px; }
+  .mgg-dock-body { flex: 1; overflow-y: auto; padding: 8px 18px 14px; display: flex; flex-direction: column; }
+  .mgg-dock-empty {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 14px; color: #71717a; padding: 24px 12px;
+  }
+  .mgg-dock-empty-ico {
+    width: 66px; height: 66px; border-radius: 999px; background: #f4f4f5;
+    display: flex; align-items: center; justify-content: center; font-size: 30px; color: #a1a1aa;
+  }
+  .mgg-dock-cta {
+    background: #93d0ff; color: #0b2545; border: none; border-radius: 999px;
+    padding: 12px 24px; font-size: 14px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(147,208,255,.45); transition: transform .12s ease;
+  }
+  .mgg-dock-cta:hover { transform: translateY(-1px); background: #7cc5fc; }
+  .mgg-agent-row {
+    display: flex; gap: 6px; overflow-x: auto; padding: 4px 16px 8px;
+    border-bottom: 1px solid #f1f1f4; scrollbar-width: none;
+  }
+  .mgg-agent-row::-webkit-scrollbar { display: none; }
+  .mgg-agent-pill {
+    flex: 0 0 auto; border: 1px solid #e4e4e7; background: #fafafa; color: #3f3f46;
+    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all .12s;
+  }
+  .mgg-agent-pill.active { background: #18181b; color: #fff; border-color: #18181b; }
+  .mgg-agent-dot { width: 6px; height: 6px; border-radius: 999px; background: #22c55e; }
+  .mgg-agent-dot.wait { background: #f59e0b; }
+  .mgg-dock-msgs { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 10px 2px; }
+  .mgg-dm { display: flex; flex-direction: column; max-width: 84%; }
+  .mgg-dm.me { align-self: flex-end; align-items: flex-end; }
+  .mgg-dm.ai { align-self: flex-start; align-items: flex-start; }
+  .mgg-dm-meta { font-size: 11px; color: #71717a; margin: 0 4px 3px; font-weight: 600; }
+  .mgg-dm-bub {
+    padding: 10px 13px; border-radius: 16px; font-size: 13.5px; line-height: 1.48;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .mgg-dm.me .mgg-dm-bub { background: #18181b; color: #fff; border-bottom-right-radius: 5px; }
+  .mgg-dm.ai .mgg-dm-bub { background: #f4f4f5; color: #18181b; border-bottom-left-radius: 5px; }
+  .mgg-dock-form {
+    display: flex; gap: 7px; padding: 10px 14px; border-top: 1px solid #f1f1f4; background: #fff;
+    align-items: center;
+  }
+  .mgg-dock-input {
+    flex: 1; border: 1px solid #e4e4e7; border-radius: 999px; padding: 10px 14px;
+    font-size: 13.5px; outline: none; background: #fafafa;
+  }
+  .mgg-dock-input:focus { border-color: #18181b; background: #fff; }
+  .mgg-dock-send {
+    border: none; border-radius: 999px; background: #18181b; color: #fff;
+    padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .mgg-dock-send.pk { background: #48b81e; }
+  .mgg-dock-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: #f4f4f5; padding: 8px 6px 10px; border-top: 1px solid #ececef;
+  }
+  .mgg-dock-tab {
+    border: none; background: transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 600; color: #71717a; padding: 4px 0;
+  }
+  .mgg-dock-tab.active { color: #18181b; font-weight: 800; }
+  .mgg-dock-tab span:first-child { font-size: 18px; line-height: 1; }
+  .mgg-home-card {
+    border: 1px solid #ececef; border-radius: 16px; padding: 12px 14px;
+    margin-bottom: 9px; display: flex; align-items: center; gap: 11px; cursor: pointer;
+    transition: background .12s, border-color .12s; background: #fff; width: 100%; text-align: left;
+  }
+  .mgg-home-card:hover { background: #fafafa; border-color: #d4d4d8; }
+  .mgg-home-ico {
+    width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 18px; flex-shrink: 0;
+  }
+  .mgg-home-name { font-size: 13.5px; font-weight: 700; color: #18181b; }
+  .mgg-home-desc { font-size: 11.5px; color: #71717a; margin-top: 1px; }
+  .mgg-set-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 2px; border-bottom: 1px solid #f1f1f4; font-size: 13px;
+  }
+  .mgg-pill-ok { font-size: 11px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 3px 9px; border-radius: 999px; }
+  .mgg-pill-wait { font-size: 11px; font-weight: 700; color: #92400e; background: #fef3c7; padding: 3px 9px; border-radius: 999px; }
+</style>
+
+<button class="mgg-dock-fab" id="mgg-dock-fab" aria-label="AI 팀 채팅 열기">
+  <span id="mgg-dock-fab-ico">💬</span>
+  <span class="mgg-dock-badge" title="Claude · Gemini · 피클 연결됨"></span>
+</button>
+
+<section class="mgg-dock-panel" id="mgg-dock-panel" aria-label="mgg AI 채팅">
+  <header class="mgg-dock-hdr">
+    <div>
+      <div class="mgg-dock-title" id="mgg-dock-title">대화</div>
+      <div class="mgg-dock-sub" id="mgg-dock-sub">담당 AI를 골라 바로 업무나 리서치를 맡기세요</div>
+    </div>
+  </header>
+
+  <div class="mgg-agent-row" id="mgg-agent-row"></div>
+  <div class="mgg-dock-body" id="mgg-dock-body"></div>
+
+  <form class="mgg-dock-form" id="mgg-dock-form" style="display:none;">
+    <input class="mgg-dock-input" id="mgg-dock-input" type="text" placeholder="메시지를 입력하세요..." maxlength="500" autocomplete="off">
+    <button class="mgg-dock-send" id="mgg-dock-send" type="submit">전송</button>
+  </form>
+
+  <nav class="mgg-dock-tabs">
+    <button class="mgg-dock-tab" data-dtab="home" type="button"><span>🏠</span><span>홈</span></button>
+    <button class="mgg-dock-tab active" data-dtab="chat" type="button"><span>💬</span><span>대화</span></button>
+    <button class="mgg-dock-tab" data-dtab="settings" type="button"><span>⚙️</span><span>설정</span></button>
+  </nav>
+</section>
+
+<script>
+(() => {
+  const AGENTS = {
+    claude: { id: 'claude', name: 'Claude', label: 'Claude', role: '기획 · 원고 · 코드', ico: '🟠', bg: '#ffedd5', provider: 'anthropic', research: false, desc: '원고·대본·카피·분석 즉시 작성' },
+    gemini: { id: 'gemini', name: 'Gemini', label: 'Gemini 리서치', role: '실시간 웹 리서치', ico: '🔵', bg: '#dbeafe', provider: 'gemini', research: true, desc: '최신 정보 검색 · 트렌드 · 출처 요약' },
+    gpt:    { id: 'gpt',    name: 'GPT',    label: 'GPT',    role: '전략 · 아이디어', ico: '🟣', bg: '#ede9fe', provider: 'anthropic', research: false, desc: '브레인스토밍·프롬프트 작성 (Claude 엔진)' },
+    muse:   { id: 'muse',   name: 'Muse',   label: 'Muse',   role: '넬스 · 매출 체크', ico: '🩷', bg: '#fce7f3', provider: 'gemini', research: true, desc: '넬스 월드 · 커머스 일정 리서치' },
+    pickle: { id: 'pickle', name: '피클',   label: '피클',   role: '실제 실행 · 배포', ico: '🥒', bg: '#dcfce7', provider: 'pickle', research: false, desc: '사이트 수정·배포·브라우저 조사 (5분 확인)' }
+  };
+  const STORE_KEY = 'mgg-dock-threads-v2';
+  const LEGACY_KEY = 'mgg-dock-messages-v1';
+  const AGENT_IDS = Object.keys(AGENTS);
+  let tab = 'chat';
+  let activeAgent = 'claude';
+  let started = false;
+  let aiStatus = { anthropic: true, gemini: true };
+
+  const fab = document.getElementById('mgg-dock-fab');
+  const fabIco = document.getElementById('mgg-dock-fab-ico');
+  const panel = document.getElementById('mgg-dock-panel');
+  const titleEl = document.getElementById('mgg-dock-title');
+  const subEl = document.getElementById('mgg-dock-sub');
+  const agentRow = document.getElementById('mgg-agent-row');
+  const bodyEl = document.getElementById('mgg-dock-body');
+  const formEl = document.getElementById('mgg-dock-form');
+  const inputEl = document.getElementById('mgg-dock-input');
+  const sendEl = document.getElementById('mgg-dock-send');
+
+  function emptyThreads() {
+    return { claude: [], gemini: [], gpt: [], muse: [], pickle: [] };
+  }
+  function loadThreads() {
+    let base = emptyThreads();
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        AGENT_IDS.forEach(k => { if (Array.isArray(raw[k])) base[k] = raw[k]; });
+        return base;
+      }
+      // Migrate legacy flat list once
+      const old = JSON.parse(localStorage.getItem(LEGACY_KEY) || '[]');
+      if (Array.isArray(old) && old.length) {
+        old.forEach(m => {
+          const k = AGENT_IDS.includes(m.agent) ? m.agent : 'claude';
+          base[k].push(m);
+        });
+        localStorage.setItem(STORE_KEY, JSON.stringify(base));
+      }
+    } catch {}
+    return base;
+  }
+  function saveThread(agentId, list) {
+    const trimmed = (list || []).slice(-100);
+    const threads = loadThreads();
+    threads[agentId] = trimmed;
+    localStorage.setItem(STORE_KEY, JSON.stringify(threads));
+    fetch('/api/dock-history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agent: agentId, messages: trimmed })
+    }).catch(() => {});
+  }
+  function loadMsgs(agentId = activeAgent) {
+    return loadThreads()[agentId] || [];
+  }
+  async function syncThreadsFromServer() {
+    try {
+      const r = await fetch('/api/dock-history');
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d || !d.threads) return;
+      const local = loadThreads();
+      let merged = emptyThreads();
+      let changed = false;
+      AGENT_IDS.forEach(k => {
+        const map = new Map();
+        (local[k] || []).forEach(m => { if (m && m.id) map.set(m.id, m); });
+        (d.threads[k] || []).forEach(m => {
+          if (m && m.id && !map.has(m.id)) { map.set(m.id, m); changed = true; }
+        });
+        merged[k] = Array.from(map.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-100);
+      });
+      if (changed) {
+        localStorage.setItem(STORE_KEY, JSON.stringify(merged));
+        if (panel.classList.contains('open')) renderDock();
+      }
+    } catch {}
+  }
+  function hhmm(ts) {
+    const d = new Date(ts || Date.now());
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  async function syncStatus() {
+    try {
+      const r = await fetch('/api/status');
+      if (r.ok) {
+        const d = await r.json();
+        if (d && d.providers) aiStatus = d.providers;
+      }
+    } catch {}
+  }
+
+  async function syncDockPickleReplies() {
+    try {
+      const r = await fetch('/api/pickle-inbox?status=done');
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d || !Array.isArray(d.items)) return;
+      const msgs = loadMsgs('pickle');
+      let changed = false;
+      d.items.forEach(item => {
+        if (!item || !item.id || !item.reply) return;
+        const rid = 'dock-pk-' + item.id;
+        if (msgs.some(m => m.id === rid)) return;
+        msgs.push({ id: rid, who: 'ai', agent: 'pickle', name: '피클', text: '✅ ' + item.reply, ts: item.acked_at || Date.now() });
+        changed = true;
+      });
+      if (changed) { saveThread('pickle', msgs); if (panel.classList.contains('open') && tab === 'chat' && activeAgent === 'pickle') renderDock(); }
+    } catch {}
+  }
+
+  function renderDock() {
+    document.querySelectorAll('.mgg-dock-tab').forEach(b => b.classList.toggle('active', b.dataset.dtab === tab));
+    const ag = AGENTS[activeAgent];
+
+    if (tab === 'home') {
+      titleEl.textContent = '홈';
+      subEl.textContent = '누구한테 업무나 리서치를 맡길까요?';
+      agentRow.style.display = 'none';
+      formEl.style.display = 'none';
+      const allThreads = loadThreads();
+      bodyEl.innerHTML = Object.values(AGENTS).map(a => {
+        const list = allThreads[a.id] || [];
+        const preview = list.length ? list[list.length - 1].text.slice(0, 28) : a.desc;
+        const countBadge = list.length ? `<span style="font-size:10.5px;color:#52525b;background:#f4f4f5;padding:2px 7px;border-radius:999px;font-weight:700;">${list.length}</span>` : '';
+        return `
+        <button class="mgg-home-card" data-pick="${a.id}" type="button">
+          <div class="mgg-home-ico" style="background:${a.bg}">${a.ico}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="mgg-home-name">${escHtml(a.label)} <span style="font-size:11px;color:#71717a;font-weight:600;">· ${escHtml(a.role)}</span> ${countBadge}</div>
+            <div class="mgg-home-desc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(preview)}</div>
+          </div>
+          <span style="color:#a1a1aa;font-size:16px;">›</span>
+        </button>
+      `;
+      }).join('');
+      bodyEl.querySelectorAll('[data-pick]').forEach(el => {
+        el.addEventListener('click', () => {
+          activeAgent = el.dataset.pick;
+          tab = 'chat';
+          started = true;
+          renderDock();
+          inputEl.focus();
+        });
+      });
+      return;
+    }
+
+    if (tab === 'settings') {
+      titleEl.textContent = '설정';
+      subEl.textContent = 'AI 연결 상태 및 대화 관리';
+      agentRow.style.display = 'none';
+      formEl.style.display = 'none';
+      bodyEl.innerHTML = `
+        <div class="mgg-set-row"><span>🟠 Claude (기획·원고)</span><span class="${aiStatus.anthropic ? 'mgg-pill-ok' : 'mgg-pill-wait'}">${aiStatus.anthropic ? '연결됨' : '미연결'}</span></div>
+        <div class="mgg-set-row"><span>🔵 Gemini (실시간 리서치)</span><span class="${aiStatus.gemini ? 'mgg-pill-ok' : 'mgg-pill-wait'}">${aiStatus.gemini ? '연결됨' : '미연결'}</span></div>
+        <div class="mgg-set-row"><span>🟣 GPT · 🩷 Muse</span><span class="mgg-pill-ok">자동 연동</span></div>
+        <div class="mgg-set-row"><span>🥒 피클 (실제 실행)</span><span class="mgg-pill-ok">5분 자동 확인</span></div>
+        <div style="font-size:11.5px;color:#71717a;line-height:1.45;background:#fafafa;border:1px solid #f1f1f4;border-radius:12px;padding:10px 12px;margin-top:12px;">
+          💾 각 AI별 대화는 <b>mgg-hq 서버</b>에 따로 저장돼 맥북·아이패드·폰에서 이어 볼 수 있어요. (claude.ai·chatgpt.com 웹 계정 채팅 내역과는 별도예요.)
+        </div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+          <button class="mgg-dock-cta" id="mgg-dock-open-keys" type="button" style="width:100%;">AI 키 설정 열기</button>
+          <button id="mgg-dock-clear" type="button" style="width:100%;padding:10px;border-radius:999px;border:1px solid #e4e4e7;background:#fff;color:#52525b;font-weight:600;font-size:12.5px;cursor:pointer;">전체 대화 기록 비우기</button>
+        </div>
+      `;
+      const kbtn = document.getElementById('mgg-dock-open-keys');
+      if (kbtn) kbtn.addEventListener('click', () => {
+        const navBtn = document.getElementById('ai-modal-open');
+        if (navBtn) navBtn.click();
+      });
+      const cbtn = document.getElementById('mgg-dock-clear');
+      if (cbtn) cbtn.addEventListener('click', () => {
+        localStorage.removeItem(STORE_KEY);
+        fetch('/api/dock-history', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'clear' })
+        }).catch(() => {});
+        started = false;
+        renderDock();
+      });
+      return;
+    }
+
+    // CHAT TAB
+    titleEl.textContent = '대화';
+    subEl.textContent = `${ag.ico} ${ag.label} · ${ag.desc}`;
+    agentRow.style.display = 'flex';
+    agentRow.innerHTML = Object.values(AGENTS).map(a => {
+      const dotCls = a.id === 'gpt' ? 'mgg-agent-dot wait' : 'mgg-agent-dot';
+      return `<button class="mgg-agent-pill ${a.id === activeAgent ? 'active' : ''}" data-ag="${a.id}" type="button"><span class="${dotCls}"></span>${escHtml(a.name)}</button>`;
+    }).join('');
+    agentRow.querySelectorAll('[data-ag]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeAgent = btn.dataset.ag;
+        started = true;
+        renderDock();
+      });
+    });
+
+    const msgs = loadMsgs();
+    if (!started && msgs.length === 0) {
+      formEl.style.display = 'none';
+      bodyEl.innerHTML = `
+        <div class="mgg-dock-empty">
+          <div class="mgg-dock-empty-ico">💬</div>
+          <div style="font-size:14px;font-weight:600;color:#71717a;">대화를 시작해보세요</div>
+          <button class="mgg-dock-cta" id="mgg-dock-start" type="button">새 문의하기 ▸</button>
+        </div>
+      `;
+      const sbtn = document.getElementById('mgg-dock-start');
+      if (sbtn) sbtn.addEventListener('click', () => { started = true; renderDock(); inputEl.focus(); });
+      return;
+    }
+
+    formEl.style.display = 'flex';
+    inputEl.placeholder = `${ag.name}에게 업무나 리서치 지시하기...`;
+    sendEl.textContent = activeAgent === 'pickle' ? '전달' : '전송';
+    sendEl.classList.toggle('pk', activeAgent === 'pickle');
+
+    bodyEl.innerHTML = `<div class="mgg-dock-msgs" id="mgg-dock-msgs">` + (
+      msgs.length
+        ? msgs.map(m => `
+            <div class="mgg-dm ${m.who}">
+              <div class="mgg-dm-meta">${escHtml(m.who === 'me' ? '민진님' : m.name)} · ${hhmm(m.ts)}</div>
+              <div class="mgg-dm-bub">${escHtml(m.text)}</div>
+            </div>
+          `).join('')
+        : `<div class="mgg-dm ai"><div class="mgg-dm-meta">${escHtml(ag.name)}</div><div class="mgg-dm-bub">안녕하세요 대표님! "${escHtml(ag.role)}" 담당이에요. 바로 말씀해 주세요 😊</div></div>`
+    ) + `</div>`;
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+  }
+
+  formEl.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = inputEl.value.trim();
+    if (!text) return;
+    inputEl.value = '';
+    started = true;
+    const ag = AGENTS[activeAgent];
+    const msgs = loadMsgs(ag.id);
+    msgs.push({ id: 'u-' + Date.now(), who: 'me', agent: ag.id, name: '민진님', text, ts: Date.now() });
+    saveThread(ag.id, msgs);
+    renderDock();
+
+    if (ag.id === 'pickle') {
+      try {
+        const r = await fetch('/api/pickle-inbox', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ room: 'dock', roomName: '플로팅 채팅', message: text })
+        });
+        const d = await r.json();
+        const updated = loadMsgs('pickle');
+        updated.push({
+          id: 'pa-' + Date.now(), who: 'ai', agent: 'pickle', name: '피클',
+          text: d && d.ok ? '피클 업무함에 전달했어요! 최대 5분 안에 확인해 실행하고 여기로 바로 답 드릴게요 🥒' : '전달 중 오류가 났어요. 다시 시도해 주세요.',
+          ts: Date.now()
+        });
+        saveThread('pickle', updated);
+      } catch {
+        const updated = loadMsgs('pickle');
+        updated.push({ id: 'pe-' + Date.now(), who: 'ai', agent: 'pickle', name: '피클', text: '연결 오류가 났어요. 잠시 후 다시 보내 주세요!', ts: Date.now() });
+        saveThread('pickle', updated);
+      }
+      renderDock();
+      return;
+    }
+
+    // Add typing bubble
+    const msgsBox = document.getElementById('mgg-dock-msgs');
+    let typing = null;
+    if (msgsBox) {
+      typing = document.createElement('div');
+      typing.className = 'mgg-dm ai';
+      typing.innerHTML = `<div class="mgg-dm-meta">${escHtml(ag.name)}</div><div class="mgg-dm-bub" style="opacity:.65;">${ag.research ? '실시간 검색·리서치 중… 🔍' : '답변 작성 중… ✍️'}</div>`;
+      msgsBox.appendChild(typing);
+      bodyEl.scrollTop = bodyEl.scrollHeight;
+    }
+
+    try {
+      const history = loadMsgs(ag.id).slice(-8).map(m => ({ who: m.who === 'me' ? 'minjin' : 'ai', text: m.text }));
+      const r = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          room: 'dock-' + ag.id,
+          roomName: '플로팅 채팅 · ' + ag.label,
+          staffName: ag.name,
+          staffRole: ag.role,
+          provider: ag.provider,
+          research: ag.research,
+          context: '대표님이 우측 하단 채널톡형 플로팅 채팅창에서 직접 지시했습니다. 핵심부터 바로 쓸 수 있게 답하세요.',
+          history,
+          message: text
+        })
+      });
+      const d = await r.json();
+      if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+      const updated = loadMsgs(ag.id);
+      updated.push({
+        id: 'a-' + Date.now(), who: 'ai', agent: ag.id, name: ag.name,
+        text: (r.ok && d && d.reply) ? d.reply : (d && d.message) || '응답을 받지 못했어요. 잠시 후 다시 시도해 주세요.',
+        ts: Date.now()
+      });
+      saveThread(ag.id, updated);
+    } catch {
+      if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+      const updated = loadMsgs(ag.id);
+      updated.push({ id: 'e-' + Date.now(), who: 'ai', agent: ag.id, name: ag.name, text: '서버 연결이 잠시 지연됐어요. 다시 한 번 보내 주세요!', ts: Date.now() });
+      saveThread(ag.id, updated);
+    }
+    renderDock();
+  });
+
+  document.querySelectorAll('.mgg-dock-tab').forEach(btn => {
+    btn.addEventListener('click', () => { tab = btn.dataset.dtab; renderDock(); });
+  });
+
+  fab.addEventListener('click', () => {
+    const isOpen = panel.classList.toggle('open');
+    fabIco.textContent = isOpen ? '×' : '💬';
+    if (isOpen) { syncStatus(); syncThreadsFromServer(); syncDockPickleReplies(); renderDock(); }
+  });
+
+  syncThreadsFromServer();
+  setInterval(syncDockPickleReplies, 20000);
+})();
+</script>
+
+</body>
+</html>
