@@ -1815,6 +1815,109 @@
     50% { transform: rotate(5deg); }
   }
   .usagi-ears { transform-origin: 22px 18px; animation: earWiggle 1.2s ease-in-out infinite; }
+
+  /* Daily Routine & Approval Queue */
+  .apv-wrap {
+    margin: 22px 0 8px;
+    background: #ffffff;
+    border: 1px solid #e9edf3;
+    border-radius: 22px;
+    padding: 20px 22px;
+    box-shadow: 0 10px 30px rgba(32, 48, 72, 0.05);
+  }
+  .apv-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .apv-title { font-size: 18px; font-weight: 800; color: #1f2937; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .apv-sub { font-size: 12.5px; color: #64748b; margin: 0; }
+  .apv-top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .apv-stat {
+    font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: #f3f6fb; color: #475569;
+  }
+  .apv-stat.warn { background: #fff7e6; color: #b45309; }
+  .apv-stat.ok { background: #ecfdf5; color: #047857; }
+  .apv-stat.done { background: #eff6ff; color: #1d4ed8; }
+  .apv-add-btn {
+    border: none; border-radius: 11px; padding: 8px 13px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    background: #1f2937; color: #fff;
+  }
+  .apv-add-btn:hover { background: #111827; }
+  .apv-filters {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .apv-filter {
+    border: 1px solid #e2e8f0; background: #fff; color: #475569;
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .apv-filter.active { background: #e9f2ff; border-color: #93c5fd; color: #1d4ed8; }
+  .apv-form {
+    display: none; margin-bottom: 16px; padding: 14px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
+  }
+  .apv-form.open { display: block; }
+  .apv-form-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .apv-form input, .apv-form select, .apv-form textarea {
+    width: 100%; box-sizing: border-box;
+    border: 1px solid #d7dee8; border-radius: 10px; padding: 8px 10px;
+    font-size: 13px; font-family: inherit; background: #fff; color: #1f2937;
+  }
+  .apv-form textarea { min-height: 76px; resize: vertical; line-height: 1.55; margin-bottom: 8px; }
+  .apv-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .apv-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  }
+  .apv-card {
+    border: 1px solid #e8edf4; border-radius: 16px; padding: 14px 15px;
+    background: #fcfdff; display: flex; flex-direction: column; gap: 9px;
+  }
+  .apv-card.st-approved { background: #f4fdf8; border-color: #bbf7d0; }
+  .apv-card.st-published { background: #f4f8ff; border-color: #bfdbfe; opacity: 0.92; }
+  .apv-card.st-revision { background: #fff7f7; border-color: #fecaca; }
+  .apv-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .apv-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .apv-ch {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 8px;
+    background: #eef2ff; color: #4338ca;
+  }
+  .apv-owner { font-size: 11px; font-weight: 700; color: #475569; background: #f1f5f9; padding: 3px 7px; border-radius: 8px; }
+  .apv-slot { font-size: 11px; color: #64748b; font-weight: 600; }
+  .apv-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+  .apv-badge.pending { background: #fef3c7; color: #b45309; }
+  .apv-badge.approved { background: #dcfce7; color: #15803d; }
+  .apv-badge.published { background: #dbeafe; color: #1d4ed8; }
+  .apv-badge.revision { background: #fee2e2; color: #b91c1c; }
+  .apv-card-title { font-size: 14px; font-weight: 800; color: #1f2937; margin: 0; line-height: 1.4; }
+  .apv-body {
+    font-size: 12.8px; color: #334155; line-height: 1.6;
+    background: #fff; border: 1px solid #edf1f6; border-radius: 10px; padding: 10px 11px;
+    white-space: pre-wrap; margin: 0;
+  }
+  .apv-note { font-size: 11.5px; color: #b91c1c; background: #fef2f2; border-radius: 8px; padding: 6px 9px; }
+  .apv-edit-ta {
+    width: 100%; box-sizing: border-box; min-height: 92px;
+    border: 1px solid #93c5fd; border-radius: 10px; padding: 9px 10px;
+    font-size: 13px; line-height: 1.55; font-family: inherit;
+  }
+  .apv-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+  .apv-btn {
+    border: 1px solid #dbe3ee; background: #fff; color: #334155;
+    border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .apv-btn.approve { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .apv-btn.publish { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .apv-btn.reject { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+  .apv-btn.del { margin-left: auto; border-color: transparent; background: transparent; color: #94a3b8; padding: 6px 7px; }
+  .apv-btn.del:hover { color: #ef4444; }
+  .apv-empty { grid-column: 1 / -1; text-align: center; padding: 26px 12px; color: #94a3b8; font-size: 13px; }
+  @media (max-width: 768px) {
+    .apv-wrap { padding: 15px 14px; border-radius: 16px; }
+    .apv-grid { grid-template-columns: 1fr; }
+    .apv-form-row { grid-template-columns: 1fr; }
+    .apv-form input, .apv-form select, .apv-form textarea, .apv-edit-ta { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -1981,6 +2084,9 @@
       <section class="detail-card" id="detail-root" aria-live="polite"></section>
     </div>
   </div>
+
+  <!-- Daily Routine & Approval Queue -->
+  <section class="apv-wrap" id="approval-hub-root" aria-label="오늘의 루틴 & 승인함"></section>
 
   <!-- Shared All-Team Daily Tasks & Weekly Calendar (always visible at bottom) -->
   <section class="shared-cal-wrap" id="shared-cal-root" aria-label="전사 공유 일일 업무 및 주간 캘린더"></section>
@@ -5169,6 +5275,248 @@
       }
     }, 2800);
   }
+})();
+
+/* ──────────────────────────────────────────────
+   Daily Routine & Approval Queue (mgg-hq)
+   ────────────────────────────────────────────── */
+(function initApprovalHub() {
+  const root = document.getElementById('approval-hub-root');
+  if (!root) return;
+  const KEY = 'mgg-approval-queue-v1';
+  const SEED = [
+    {
+      id: 'apv-1',
+      channel: '넬스 월드 · 쇼츠',
+      owner: '뮤즈',
+      slot: '12:00 슬롯',
+      title: '[예시] Snowmen Move When You Blink 업로드 패키지',
+      body: '제목: Snowmen Move When You Blink ❄️\n첫 3초: 눈 깜빡이는 순간 눈사람 위치가 바뀌는 클로즈업\n체크: BGM 볼륨·엔딩 자막 최종 확인 후 업로드',
+      status: 'pending',
+      note: '',
+      sample: true
+    },
+    {
+      id: 'apv-2',
+      channel: '인스타 · 카드뉴스',
+      owner: '제미니',
+      slot: '16:00 슬롯',
+      title: '[예시] 오늘의 카드뉴스 5장 카피 초안',
+      body: '표지: “매일 루틴 업무, 10분 만에 끝내는 법”\n2~4장: 담당자 초안 → 대표님 승인 → 바로 업로드 3단계\n마지막: 저장하고 내일 루틴에 바로 쓰세요',
+      status: 'pending',
+      note: '',
+      sample: true
+    },
+    {
+      id: 'apv-3',
+      channel: '블로그',
+      owner: '듀엣 (Claude)',
+      slot: '오후 검수',
+      title: '[예시] 겨울 데일리 코디 & 실사용 리뷰 글 초안',
+      body: '소제목: 1) 오늘 서울 기온별 아우터 조합  2) 보온 레이어드 포인트  3) 추천 링크 정리\n톤: 담백하고 읽기 쉬운 짧은 문단 구성',
+      status: 'approved',
+      note: '',
+      sample: true
+    },
+    {
+      id: 'apv-4',
+      channel: '쓰레드',
+      owner: '닷츠 (GPT)',
+      slot: '수시 업로드',
+      title: '[예시] 반응 끌어오는 3줄 후킹 카피',
+      body: 'AI 여러 개 자동으로 수다 떨게 했더니 오히려 정신없더라.\n지금은 담당자별 초안 모아두고 나는 승인 버튼만 누름.\n훨씬 빠르고 깔끔함.',
+      status: 'pending',
+      note: '',
+      sample: true
+    },
+    {
+      id: 'apv-5',
+      channel: '커머스 · 엣시',
+      owner: '피클',
+      slot: '주간 루틴',
+      title: '[예시] 디지털 상품 1차 리스팅 영문 키워드 초안',
+      body: 'Title: Minimalist Bridal Shower Invitation Template, Editable Canva\nTags: bridal shower, editable invite, digital download, minimalist wedding',
+      status: 'pending',
+      note: '',
+      sample: true
+    }
+  ];
+
+  let items;
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    items = Array.isArray(saved) && saved.length ? saved : SEED.slice();
+  } catch {
+    items = SEED.slice();
+  }
+  let filter = 'all';
+  let formOpen = false;
+  let editingId = null;
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} };
+  const statusLabel = { pending: '승인 대기', approved: '승인됨 · 업로드 대기', revision: '수정 요청', published: '발행 완료' };
+
+  function toastMsg(txt) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = txt; t.classList.add('show');
+    clearTimeout(t._apvTimer);
+    t._apvTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  function render() {
+    const cnt = { all: items.length, pending: 0, approved: 0, revision: 0, published: 0 };
+    items.forEach(it => { if (cnt[it.status] !== undefined) cnt[it.status]++; });
+    const shown = filter === 'all' ? items : items.filter(it => it.status === filter);
+
+    root.innerHTML = `
+      <div class="apv-top">
+        <div>
+          <h2 class="apv-title">📋 오늘의 루틴 & 승인함</h2>
+          <p class="apv-sub">담당자별 초안을 한눈에 보고 <strong>승인만 누르면 바로 업로드 대기</strong>로 넘어가요. (초안은 [예시] 표기된 샘플이며 수정·삭제 후 실제 원고를 붙여 넣어 쓰시면 돼요)</p>
+        </div>
+        <div class="apv-top-right">
+          <span class="apv-stat warn">승인 대기 ${cnt.pending}</span>
+          <span class="apv-stat ok">승인됨 ${cnt.approved}</span>
+          <span class="apv-stat done">발행 ${cnt.published}</span>
+          <button type="button" class="apv-add-btn" id="apv-toggle-form">${formOpen ? '닫기' : '+ 초안 올리기'}</button>
+        </div>
+      </div>
+
+      <form class="apv-form ${formOpen ? 'open' : ''}" id="apv-form">
+        <div class="apv-form-row">
+          <select id="apv-new-ch">
+            <option>넬스 월드 · 쇼츠</option>
+            <option>인스타 · 카드뉴스</option>
+            <option>블로그</option>
+            <option>쓰레드</option>
+            <option>틱톡</option>
+            <option>커머스 · 엣시</option>
+          </select>
+          <select id="apv-new-owner">
+            <option>듀엣 (Claude)</option>
+            <option>제미니</option>
+            <option>닷츠 (GPT)</option>
+            <option>뮤즈</option>
+            <option>피클</option>
+            <option>직접</option>
+          </select>
+          <input id="apv-new-slot" type="text" placeholder="시간/루틴 (예: 19:00 슬롯)" value="오늘 업로드">
+        </div>
+        <input id="apv-new-title" type="text" placeholder="제목 (예: 인스타 카드뉴스 12/23 최종본)" style="margin-bottom:8px;">
+        <textarea id="apv-new-body" placeholder="Claude · Gemini · ChatGPT · Manus에서 쓴 초안을 그대로 붙여 넣어 주세요."></textarea>
+        <div class="apv-form-actions">
+          <button type="button" class="apv-btn" id="apv-cancel-form">취소</button>
+          <button type="submit" class="apv-add-btn">승인함에 올리기</button>
+        </div>
+      </form>
+
+      <div class="apv-filters">
+        ${[['all','전체'],['pending','승인 대기'],['approved','승인됨'],['revision','수정 요청'],['published','발행 완료']].map(([k,l]) =>
+          `<button type="button" class="apv-filter ${filter===k?'active':''}" data-f="${k}">${l} (${cnt[k]})</button>`
+        ).join('')}
+      </div>
+
+      <div class="apv-grid">
+        ${shown.length ? shown.map(it => {
+          const isEdit = editingId === it.id;
+          return `
+            <article class="apv-card st-${esc(it.status)}" data-id="${esc(it.id)}">
+              <div class="apv-card-head">
+                <div class="apv-meta">
+                  <span class="apv-ch">${esc(it.channel)}</span>
+                  <span class="apv-owner">${esc(it.owner)}</span>
+                  <span class="apv-slot">${esc(it.slot || '')}</span>
+                </div>
+                <span class="apv-badge ${esc(it.status)}">${statusLabel[it.status] || esc(it.status)}</span>
+              </div>
+              <h3 class="apv-card-title">${esc(it.title)}</h3>
+              ${isEdit
+                ? `<textarea class="apv-edit-ta" id="apv-edit-ta">${esc(it.body)}</textarea>`
+                : `<pre class="apv-body">${esc(it.body)}</pre>`}
+              ${it.note ? `<div class="apv-note">수정 메모: ${esc(it.note)}</div>` : ''}
+              <div class="apv-actions">
+                ${isEdit ? `
+                  <button type="button" class="apv-btn approve" data-act="save-edit">저장</button>
+                  <button type="button" class="apv-btn" data-act="cancel-edit">취소</button>
+                ` : it.status === 'pending' || it.status === 'revision' ? `
+                  <button type="button" class="apv-btn approve" data-act="approve">✅ 승인</button>
+                  <button type="button" class="apv-btn" data-act="edit">✏️ 수정</button>
+                  <button type="button" class="apv-btn reject" data-act="reject">↺ 수정 요청</button>
+                ` : it.status === 'approved' ? `
+                  <button type="button" class="apv-btn publish" data-act="publish">🚀 발행 완료</button>
+                  <button type="button" class="apv-btn" data-act="edit">✏️ 수정</button>
+                  <button type="button" class="apv-btn" data-act="pending">대기로</button>
+                ` : `
+                  <button type="button" class="apv-btn" data-act="pending">다시 열기</button>
+                `}
+                <button type="button" class="apv-btn del" data-act="delete" title="삭제">삭제</button>
+              </div>
+            </article>
+          `;
+        }).join('') : `<div class="apv-empty">이 상태의 항목이 아직 없어요. 위의 <strong>+ 초안 올리기</strong>로 바로 추가해 보세요!</div>`}
+      </div>
+    `;
+
+    root.querySelector('#apv-toggle-form')?.addEventListener('click', () => { formOpen = !formOpen; render(); });
+    root.querySelector('#apv-cancel-form')?.addEventListener('click', () => { formOpen = false; render(); });
+    root.querySelector('#apv-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = root.querySelector('#apv-new-title').value.trim();
+      const body = root.querySelector('#apv-new-body').value.trim();
+      if (!title || !body) { toastMsg('제목과 초안 내용을 입력해 주세요'); return; }
+      items.unshift({
+        id: 'apv-' + Date.now(),
+        channel: root.querySelector('#apv-new-ch').value,
+        owner: root.querySelector('#apv-new-owner').value,
+        slot: root.querySelector('#apv-new-slot').value.trim() || '오늘 업로드',
+        title, body, status: 'pending', note: '', sample: false
+      });
+      save(); formOpen = false; filter = 'all'; render();
+      toastMsg('승인함에 올렸어요!');
+    });
+
+    root.querySelectorAll('.apv-filter').forEach(btn => {
+      btn.addEventListener('click', () => { filter = btn.dataset.f; render(); });
+    });
+
+    root.querySelectorAll('.apv-card').forEach(card => {
+      const id = card.dataset.id;
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      card.querySelectorAll('[data-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.act;
+          if (act === 'approve') { item.status = 'approved'; item.note = ''; toastMsg('승인했어요! 업로드 대기열로 이동'); }
+          else if (act === 'publish') { item.status = 'published'; toastMsg('발행 완료로 표시했어요!'); }
+          else if (act === 'pending') { item.status = 'pending'; toastMsg('승인 대기로 돌렸어요'); }
+          else if (act === 'reject') {
+            item.status = 'revision';
+            item.note = '수정 후 다시 승인 올려주세요';
+            toastMsg('수정 요청으로 표시했어요');
+          }
+          else if (act === 'edit') { editingId = id; render(); return; }
+          else if (act === 'cancel-edit') { editingId = null; render(); return; }
+          else if (act === 'save-edit') {
+            const val = card.querySelector('#apv-edit-ta')?.value ?? item.body;
+            item.body = val;
+            item.title = item.title.replace(/^\[예시\]\s*/, '');
+            item.sample = false;
+            editingId = null;
+            toastMsg('초안을 저장했어요');
+          }
+          else if (act === 'delete') {
+            items = items.filter(x => x.id !== id);
+            toastMsg('항목을 삭제했어요');
+          }
+          save(); render();
+        });
+      });
+    });
+  }
+
+  render();
 })();
 </script>
 
