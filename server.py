@@ -10,6 +10,7 @@ DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(exist_ok=True)
 STATE_FILE = DATA_DIR / "state.json"
 INBOX_FILE = DATA_DIR / "pickle_inbox.json"
+AGENT_INBOX_FILE = DATA_DIR / "agent_inbox.json"
 DOCK_FILE = DATA_DIR / "dock_history.json"
 KEYS_FILE = BASE_DIR / ".local_keys.json"
 ENV_FILE = BASE_DIR / ".env"
@@ -83,6 +84,25 @@ def _read_inbox():
 
 def _write_inbox(items):
     INBOX_FILE.write_text(json.dumps(items[-200:], ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+VALID_EXT_AGENTS = ("claude_code", "codex")
+
+
+def _read_agent_inbox():
+    if not AGENT_INBOX_FILE.exists():
+        return []
+    try:
+        items = json.loads(AGENT_INBOX_FILE.read_text(encoding="utf-8"))
+        return items if isinstance(items, list) else []
+    except Exception:
+        return []
+
+
+def _write_agent_inbox(items):
+    tmp = AGENT_INBOX_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(items[-300:], ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, AGENT_INBOX_FILE)
 
 
 VALID_DOCK_AGENTS = ("claude", "gemini", "gpt", "muse", "pickle", "roundtable")
@@ -231,6 +251,99 @@ def ack_pickle_inbox():
     if not found:
         return jsonify(ok=False, error="not_found"), 404
     _write_inbox(items)
+    return jsonify(ok=True, item=found, pending_count=sum(1 for x in items if x.get("status") == "pending"))
+
+
+@app.get("/api/agent-inbox")
+def get_agent_inbox():
+    agent = str(request.args.get("agent", "")).strip().lower()
+    status_filter = str(request.args.get("status", "")).strip().lower()
+    items = _read_agent_inbox()
+    if agent in VALID_EXT_AGENTS:
+        items = [x for x in items if x.get("agent") == agent]
+    if status_filter in ("pending", "done"):
+        items = [x for x in items if x.get("status") == status_filter]
+    pending_count = sum(1 for x in items if x.get("status") == "pending")
+    return jsonify(ok=True, items=items, pending_count=pending_count)
+
+
+@app.post("/api/agent-inbox")
+def add_agent_inbox():
+    import time as _t
+    data = request.get_json(silent=True) or {}
+    agent = str(data.get("agent", "")).strip().lower()
+    if agent not in VALID_EXT_AGENTS:
+        return jsonify(ok=False, error="invalid_agent", allowed=list(VALID_EXT_AGENTS)), 400
+    message = str(data.get("message", "")).strip()[:2000]
+    if not message:
+        return jsonify(ok=False, error="empty_message"), 400
+    now_ms = int(_t.time() * 1000)
+    item = {
+        "id": f"ag-{agent[:2]}-{now_ms}",
+        "agent": agent,
+        "room": str(data.get("room", "roundtable")).strip() or "roundtable",
+        "message": message,
+        "status": "pending",
+        "reply": "",
+        "created_at": now_ms,
+    }
+    items = _read_agent_inbox()
+    items.append(item)
+    _write_agent_inbox(items)
+    return jsonify(ok=True, item=item, pending_count=sum(1 for x in items if x.get("status") == "pending"))
+
+
+@app.post("/api/agent-inbox/reply")
+def reply_agent_inbox():
+    import time as _t
+    data = request.get_json(silent=True) or {}
+    item_id = str(data.get("id", "")).strip()
+    agent = str(data.get("agent", "")).strip().lower()
+    reply = str(data.get("reply", "")).strip()[:4000]
+    if not reply:
+        return jsonify(ok=False, error="empty_reply"), 400
+    now_ms = int(_t.time() * 1000)
+    items = _read_agent_inbox()
+    found = None
+    if item_id:
+        for it in items:
+            if it.get("id") == item_id:
+                it["status"] = "done"
+                it["reply"] = reply
+                it["replied_at"] = now_ms
+                agent = it.get("agent", agent)
+                found = it
+                break
+    if not found:
+        if agent not in VALID_EXT_AGENTS:
+            agent = "claude_code"
+        found = {
+            "id": item_id or f"ag-{agent[:2]}-{now_ms}",
+            "agent": agent,
+            "room": "roundtable",
+            "message": "",
+            "status": "done",
+            "reply": reply,
+            "created_at": now_ms,
+            "replied_at": now_ms,
+        }
+        items.append(found)
+    _write_agent_inbox(items)
+    # Mirror reply directly into #5ai-회의실 so it shows up automatically
+    threads = _read_dock_history()
+    member = "claude" if agent == "claude_code" else "gpt"
+    label = "Claude Code" if agent == "claude_code" else "Codex"
+    threads["roundtable"].append({
+        "id": f"ag-r-{now_ms}",
+        "who": "ai",
+        "agent": "roundtable",
+        "member": member,
+        "name": label,
+        "text": f"[{label}] {reply}",
+        "ts": now_ms,
+    })
+    threads["roundtable"] = threads["roundtable"][-100:]
+    _write_dock_history(threads)
     return jsonify(ok=True, item=found, pending_count=sum(1 for x in items if x.get("status") == "pending"))
 
 
