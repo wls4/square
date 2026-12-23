@@ -1657,53 +1657,56 @@
   }
   .roam-pet-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-  /* === Living Walking AI Staff Avatars (Gather-Town Style) === */
+  /* === Living Walking 3D Clay AI Staff Figurines === */
   .roam-staff {
     position: absolute;
-    width: 34px;
-    height: 34px;
-    transform: translate(-50%, -68%);
-    transition: left 4.2s cubic-bezier(0.32, 0.08, 0.32, 0.96), top 4.2s cubic-bezier(0.32, 0.08, 0.32, 0.96);
+    width: 48px;
+    height: 58px;
+    transform: translate(-50%, -88%);
+    transition: left 2.8s cubic-bezier(0.45, 0, 0.55, 1), top 2.8s cubic-bezier(0.45, 0, 0.55, 1);
     pointer-events: auto;
     cursor: pointer;
     z-index: 6;
+    user-select: none;
   }
   .roam-staff-ava {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 2.2px solid #fff;
-    background: #fff;
-    box-shadow: 0 3px 9px rgba(40, 30, 20, 0.22);
-    animation: staffBob 1.1s ease-in-out infinite;
+    width: 48px;
+    height: 56px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    filter: drop-shadow(0 5px 6px rgba(40, 30, 20, 0.28));
+    animation: staffBob 0.72s ease-in-out infinite;
     position: relative;
   }
   .roam-staff-ava img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
     display: block;
+    pointer-events: none;
   }
+  .roam-staff.face-left .roam-staff-ava img { transform: scaleX(-1); }
   .roam-staff-tag {
     position: absolute;
     left: 50%;
-    top: 31px;
+    top: 56px;
     transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(40, 32, 24, 0.1);
-    border-radius: 999px;
-    padding: 0 5px;
-    font-size: 8.5px;
+    font-size: 9.5px;
     font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1.5px solid rgba(60, 50, 40, 0.14);
     color: #3a3026;
     white-space: nowrap;
-    line-height: 1.35;
+    line-height: 1.3;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
   }
   .roam-staff-bubble {
     position: absolute;
     left: 50%;
-    bottom: 37px;
+    bottom: 60px;
     transform: translateX(-50%) scale(0.85);
     background: rgba(255, 255, 255, 0.97);
     border: 1.5px solid #e6dfd4;
@@ -2106,7 +2109,7 @@
         { id: 'q-cm-2', text: '에이블리 · SSG · 이마트몰 주간 매출/MD 정리', owner: '서준 · 지우', pct: 30 },
         { id: 'q-cm-3', text: '[스마트스토어] 월별 프로모션 캘린더 업데이트', owner: '지우 · GPT', pct: 65 },
         { id: 'q-cm-4', text: '[엣시] 글로벌 샵 오픈 · 영문 SEO/결제 세팅', owner: '민진 · Claude', pct: 20 },
-        { id: 'q-cm-5', text: '[엣시] 디지털 상품(스티커·템플릿) 1차 10종 리스팅', owner: 'GPT · 제미나이', pct: 15 },
+        { id: 'q-cm-5', text: '[엣시] 디지털 상품(스티커·템플릿) 1차 10종 리스팅', owner: 'GPT · 제미니', pct: 15 },
         { id: 'q-cm-6', text: '[엣시] 수수료·가격대·핀터레스트 유입 테스트', owner: '민재 · 피클', pct: 0 }
       ]
     }
@@ -2365,12 +2368,12 @@
     if (view === 'hq') {
       navEl.style.display = 'none';
       const rooms = [
-        { id: 'ceo',  label: '🏢 대표실',   px: 50, py: 8,  hit: 'left:30%;top:10%;width:40%;height:24%;', pinX: 50, pinY: 19 },
-        { id: 'yt',   label: '🎬 유튜브팀', px: 21, py: 28, hit: 'left:8%;top:29%;width:38%;height:26%;',  pinX: 27, pinY: 40 },
-        { id: 'ig',   label: '📱 SNS·블로그', px: 79, py: 28, hit: 'left:54%;top:29%;width:38%;height:26%;', pinX: 74, pinY: 40 },
-        { id: 'cafe', label: '☕ 라운지',   px: 50, py: 39, hit: 'left:34%;top:42%;width:32%;height:22%;', pinX: 50, pinY: 52 },
-        { id: 'mr',   label: '🔎 시장조사', px: 22, py: 93, hit: 'left:8%;top:58%;width:38%;height:30%;',  pinX: 27, pinY: 69 },
-        { id: 'cm',   label: '🛍️ 커머스팀', px: 78, py: 93, hit: 'left:54%;top:58%;width:38%;height:30%;', pinX: 73, pinY: 69 }
+        { id: 'ceo',  label: '🏢 대표실',   px: 54, py: 9,  hit: 'left:32%;top:14%;width:36%;height:26%;', pinX: 54, pinY: 28 },
+        { id: 'yt',   label: '🎬 유튜브팀', px: 19, py: 24, hit: 'left:8%;top:26%;width:24%;height:27%;',  pinX: 20, pinY: 36 },
+        { id: 'ig',   label: '📱 SNS·블로그', px: 82, py: 25, hit: 'left:64%;top:28%;width:28%;height:24%;', pinX: 78, pinY: 35 },
+        { id: 'cafe', label: '☕ 라운지',   px: 48, py: 42, hit: 'left:33%;top:43%;width:30%;height:21%;', pinX: 48, pinY: 52 },
+        { id: 'mr',   label: '🔎 시장조사', px: 26, py: 88, hit: 'left:12%;top:58%;width:34%;height:26%;', pinX: 30, pinY: 66 },
+        { id: 'cm',   label: '🛍️ 커머스팀', px: 74, py: 88, hit: 'left:58%;top:58%;width:32%;height:26%;', pinX: 73, pinY: 67 }
       ];
       const activeRoomMeta = rooms.find(r => r.id === activeHqRoom) || rooms[0];
       const pinColor = HQ_ROOMS[activeRoomMeta.id].stroke || '#e06d3a';
@@ -2433,6 +2436,20 @@
       const nellsS = channelStats('nells');
       stageEl.innerHTML = `
         <img src="yt-hub-v2.png" alt="유튜브팀 2개 방 클레이 미니어처 — 플리팀, 넬스 월드팀">
+        <div class="pin-marker" style="left:27%;top:43%;" aria-hidden="true">
+          <svg class="pin-cone" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 2C9.716 2 3 8.716 3 17C3 28.2 18 44 18 44C18 44 33 28.2 33 17C33 8.716 26.284 2 18 2Z" fill="#B04868" stroke="#ffffff" stroke-width="2.6"/>
+            <circle cx="18" cy="17" r="6.2" fill="#ffffff"/>
+          </svg>
+          <div class="pin-shadow"></div>
+        </div>
+        <div class="pin-marker" style="left:73%;top:43%;" aria-hidden="true">
+          <svg class="pin-cone" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 2C9.716 2 3 8.716 3 17C3 28.2 18 44 18 44C18 44 33 28.2 33 17C33 8.716 26.284 2 18 2Z" fill="#5856A8" stroke="#ffffff" stroke-width="2.6"/>
+            <circle cx="18" cy="17" r="6.2" fill="#ffffff"/>
+          </svg>
+          <div class="pin-shadow"></div>
+        </div>
         <button class="room-hit" data-ch="pli" style="left:6%;top:29%;width:42%;height:46%;" type="button" aria-label="플리팀 방으로 입장"></button>
         <button class="room-hit" data-ch="nells" style="left:52%;top:29%;width:42%;height:46%;" type="button" aria-label="넬스 월드팀 방으로 입장"></button>
         <button class="room-pill is-active" data-ch="pli" style="left:27%;top:25%;background:#B04868;border-color:#B04868;" type="button">🎵 플리팀 <span class="pill-pct">${pliS.pct}%</span></button>
@@ -2465,20 +2482,23 @@
       });
 
       const igRooms = [
-        { id: 'main',     label: '📸 인스타·쓰레드', px: 26, py: 9,  hit: 'left:7%;top:11%;width:41%;height:37%;',  cx: 270, cy: 295, rx: 215, ry: 185 },
-        { id: 'cardnews', label: '🗂️ 카드뉴스 발행', px: 74, py: 9,  hit: 'left:52%;top:11%;width:41%;height:37%;', cx: 730, cy: 295, rx: 215, ry: 185 },
-        { id: 'tiktok',   label: '🎵 틱톡팀',        px: 26, py: 91, hit: 'left:7%;top:52%;width:41%;height:38%;',  cx: 270, cy: 705, rx: 215, ry: 185 },
-        { id: 'blog',     label: '✍️ 블로그팀',      px: 74, py: 91, hit: 'left:52%;top:52%;width:41%;height:38%;', cx: 730, cy: 705, rx: 215, ry: 185 }
+        { id: 'main',     label: '📸 인스타·쓰레드', px: 26, py: 9,  hit: 'left:7%;top:11%;width:41%;height:37%;',  pinX: 27, pinY: 26 },
+        { id: 'cardnews', label: '🗂️ 카드뉴스 발행', px: 74, py: 9,  hit: 'left:52%;top:11%;width:41%;height:37%;', pinX: 73, pinY: 26 },
+        { id: 'tiktok',   label: '🎵 틱톡팀',        px: 26, py: 91, hit: 'left:7%;top:52%;width:41%;height:38%;',  pinX: 27, pinY: 64 },
+        { id: 'blog',     label: '✍️ 블로그팀',      px: 74, py: 91, hit: 'left:52%;top:52%;width:41%;height:38%;', pinX: 73, pinY: 64 }
       ];
+      const activeIgMeta = igRooms.find(ir => ir.id === activeIgSub) || igRooms[0];
+      const igPinColor = IG_SUBTEAMS[activeIgMeta.id].stroke || '#C94D7A';
 
       stageEl.innerHTML = `
         <img src="ig-hub-v2.png" alt="SNS 자동발행 및 블로그 4개 방 클레이 미니어처 — 인스타·쓰레드, 카드뉴스 자동발행, 틱톡팀, 블로그팀">
-        <svg class="ring-layer" viewBox="0 0 1000 1000" aria-hidden="true">
-          ${igRooms.map(ir => {
-            const act = activeIgSub === ir.id;
-            return `<ellipse class="ring-ellipse ${act ? 'active' : ''}" cx="${ir.cx}" cy="${ir.cy}" rx="${ir.rx}" ry="${ir.ry}" stroke="${IG_SUBTEAMS[ir.id].stroke}"></ellipse>`;
-          }).join('')}
-        </svg>
+        <div class="pin-marker" style="left:${activeIgMeta.pinX}%;top:${activeIgMeta.pinY}%;" aria-hidden="true">
+          <svg class="pin-cone" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 2C9.716 2 3 8.716 3 17C3 28.2 18 44 18 44C18 44 33 28.2 33 17C33 8.716 26.284 2 18 2Z" fill="${igPinColor}" stroke="#ffffff" stroke-width="2.6"/>
+            <circle cx="18" cy="17" r="6.2" fill="#ffffff"/>
+          </svg>
+          <div class="pin-shadow"></div>
+        </div>
         ${igRooms.map(ir => `<button class="room-hit" data-igsub="${ir.id}" style="${ir.hit}" type="button" aria-label="${ir.label} 선택"></button>`).join('')}
         ${igRooms.map(ir => {
           const act = activeIgSub === ir.id;
@@ -2513,20 +2533,23 @@
     });
 
     const stageRooms = [
-      { id: 'plan', label: '📝 기획팀', px: 50, py: 9,  hit: 'left:30%;top:10%;width:40%;height:26%;', cx: 500, cy: 235, rx: 190, ry: 145 },
-      { id: 'prod', label: '🎬 제작팀', px: 20, py: 32, hit: 'left:6%;top:32%;width:38%;height:28%;',  cx: 260, cy: 480, rx: 190, ry: 145 },
-      { id: 'exec', label: '🚀 실행팀', px: 80, py: 32, hit: 'left:56%;top:32%;width:38%;height:28%;', cx: 740, cy: 480, rx: 190, ry: 145 },
-      { id: 'anal', label: '📈 분석팀', px: 50, py: 92, hit: 'left:30%;top:58%;width:40%;height:30%;', cx: 500, cy: 735, rx: 195, ry: 150 }
+      { id: 'plan', label: '📝 기획팀', px: 50, py: 9,  hit: 'left:30%;top:10%;width:40%;height:26%;', pinX: 50, pinY: 22 },
+      { id: 'prod', label: '🎬 제작팀', px: 20, py: 32, hit: 'left:6%;top:32%;width:38%;height:28%;',  pinX: 26, pinY: 45 },
+      { id: 'exec', label: '🚀 실행팀', px: 80, py: 32, hit: 'left:56%;top:32%;width:38%;height:28%;', pinX: 74, pinY: 45 },
+      { id: 'anal', label: '📈 분석팀', px: 50, py: 92, hit: 'left:30%;top:58%;width:40%;height:30%;', pinX: 50, pinY: 69 }
     ];
+    const activeSrMeta = stageRooms.find(sr => sr.id === activeStage) || stageRooms[0];
+    const srPinColor = ch.stageColors[activeSrMeta.id] || '#B04868';
 
     stageEl.innerHTML = `
       <img src="${ch.image}" alt="${ch.alt}">
-      <svg class="ring-layer" viewBox="0 0 1000 1000" aria-hidden="true">
-        ${stageRooms.map(sr => {
-          const act = activeStage === sr.id;
-          return `<ellipse class="ring-ellipse ${act ? 'active' : ''}" cx="${sr.cx}" cy="${sr.cy}" rx="${sr.rx}" ry="${sr.ry}" stroke="${ch.stageColors[sr.id]}"></ellipse>`;
-        }).join('')}
-      </svg>
+      <div class="pin-marker" style="left:${activeSrMeta.pinX}%;top:${activeSrMeta.pinY}%;" aria-hidden="true">
+        <svg class="pin-cone" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 2C9.716 2 3 8.716 3 17C3 28.2 18 44 18 44C18 44 33 28.2 33 17C33 8.716 26.284 2 18 2Z" fill="${srPinColor}" stroke="#ffffff" stroke-width="2.6"/>
+          <circle cx="18" cy="17" r="6.2" fill="#ffffff"/>
+        </svg>
+        <div class="pin-shadow"></div>
+      </div>
       ${stageRooms.map(sr => `<button class="room-hit" data-st="${sr.id}" style="${sr.hit}" type="button" aria-label="${sr.label} 선택"></button>`).join('')}
       ${stageRooms.map(sr => {
         const act = activeStage === sr.id;
@@ -4109,7 +4132,7 @@
       <button class="mgg-ham-btn" id="mgg-rail-toggle-hdr" type="button" title="사이드 메뉴 열기/닫기" style="margin-right:8px;">☰</button>
       <div class="mgg-hdr-left">
         <div class="mgg-hdr-title" id="mgg-hdr-title"># 5ai-회의실</div>
-        <div class="mgg-hdr-sub" id="mgg-hdr-sub">듀엣 · 닷츠 · 제미나이 · 뮤즈 · 피클</div>
+        <div class="mgg-hdr-sub" id="mgg-hdr-sub">듀엣 · 닷츠 · 제미니 · 뮤즈 · 피클</div>
       </div>
       <button class="mgg-hdr-close" id="mgg-sb-close" type="button" title="채팅창 닫기">⟨</button>
     </header>
@@ -4140,7 +4163,7 @@
   const MEMBERS = {
     duet:   { img: '/ava-duet.png',   name: '듀엣',       role: '아이디어·카피', chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2', bubBg: '#fff5ef', bubBd: '#fbd6c1' },
     dots:   { img: '/ava-dots.png',   name: '닷츠',       role: '기획·구조',     chipBg: '#f2ecff', chipTx: '#6b47a8', ring: '#dfd3fb', bubBg: '#f6f2ff', bubBd: '#e0d5fa' },
-    gemini: { img: '/ava-gemini.png', name: '제미나이',   role: '트렌드·리서치', chipBg: '#e8f3ff', chipTx: '#2a6bb0', ring: '#cbe4fc', bubBg: '#eff7ff', bubBd: '#cde3fc' },
+    gemini: { img: '/ava-gemini.png', name: '제미니',   role: '트렌드·리서치', chipBg: '#e8f3ff', chipTx: '#2a6bb0', ring: '#cbe4fc', bubBg: '#eff7ff', bubBd: '#cde3fc' },
     muse:   { img: '/ava-muse.png',   name: '뮤즈',       role: '영상·커머스',   chipBg: '#e6f8f1', chipTx: '#23785a', ring: '#c6eedf', bubBg: '#eefaf5', bubBd: '#c8ecde' },
     pickle: { img: '/ava-pickle.png', name: '피클',       role: '실행·배포',     chipBg: '#eef8e6', chipTx: '#3c7a26', ring: '#d1ebc0', bubBg: '#f2faec', bubBd: '#d2ebc2' },
     claude: { img: '/ava-duet.png',   name: 'Claude',     role: '기획·원고',     chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2', bubBg: '#fff5ef', bubBd: '#fbd6c1' },
@@ -4149,9 +4172,9 @@
   };
 
   const CHANNELS = {
-    roundtable: { id: 'roundtable', group: 'fav', label: '5ai-회의실', title: '# 5ai-회의실', sub: '듀엣 · 닷츠 · 제미나이 · 뮤즈 · 피클 자율 토론', hashColor: '#b99b44', provider: 'roundtable', research: false },
+    roundtable: { id: 'roundtable', group: 'fav', label: '5ai-회의실', title: '# 5ai-회의실', sub: '듀엣 · 닷츠 · 제미니 · 뮤즈 · 피클 자율 토론', hashColor: '#b99b44', provider: 'roundtable', research: false },
     claude:     { id: 'claude',     group: 'dm',  label: 'Claude (듀엣)', title: 'Claude (듀엣)', sub: '원고 · 대본 · 카피 즉시 작성', img: '/ava-duet.png', provider: 'anthropic', research: false },
-    gemini:     { id: 'gemini',     group: 'dm',  label: '제미나이',      title: '제미나이',      sub: '실시간 웹 검색 · 트렌드 리서치', img: '/ava-gemini.png', provider: 'gemini', research: true },
+    gemini:     { id: 'gemini',     group: 'dm',  label: '제미니',      title: '제미니',      sub: '실시간 웹 검색 · 트렌드 리서치', img: '/ava-gemini.png', provider: 'gemini', research: true },
     gpt:        { id: 'gpt',        group: 'dm',  label: 'GPT (닷츠)',    title: 'GPT (닷츠)',    sub: '전략 · 기획 · gpt-4o-mini 실시간 연결', img: '/ava-dots.png', provider: 'openai', research: false },
     muse:       { id: 'muse',       group: 'dm',  label: '뮤즈',          title: '뮤즈',          sub: '넬스 월드 · 커머스 · 매출 체크', img: '/ava-muse.png', provider: 'muse', research: false },
     pickle:     { id: 'pickle',     group: 'dm',  label: '피클',          title: '피클',          sub: '실제 수정 · 배포 · 브라우저 (5분 확인)', img: '/ava-pickle.png', provider: 'pickle', research: false }
@@ -4198,7 +4221,7 @@
   }
   function formatMentions(raw) {
     let s = esc(raw);
-    s = s.replace(/(@?(?:듀엣|닷츠|제미나이|뮤즈|피클|channel|민진))/g, '<span class="mgg-mention">$1</span>');
+    s = s.replace(/(@?(?:듀엣|닷츠|제미니|뮤즈|피클|channel|민진))/g, '<span class="mgg-mention">$1</span>');
     return s;
   }
   function korTime(ts) {
@@ -4237,7 +4260,7 @@
     const nm = String(m.name || '');
     if (nm.includes('듀엣')) return MEMBERS.duet;
     if (nm.includes('닷츠')) return MEMBERS.dots;
-    if (nm.includes('제미나이')) return MEMBERS.gemini;
+    if (nm.includes('제미니')) return MEMBERS.gemini;
     if (nm.includes('뮤즈')) return MEMBERS.muse;
     if (nm.includes('피클')) return MEMBERS.pickle;
     if (nm.includes('Claude')) return MEMBERS.claude;
@@ -4416,7 +4439,7 @@
     rtStatus.textContent = continueMode ? `자율 토론 ${autoRoundCount + 1}라운드 중…` : '5명 회의 중…';
     const typing = document.createElement('div');
     typing.className = 'mgg-row ai';
-    typing.innerHTML = `<div class="mgg-ava-wrap" style="background:#f8f6ec;border-color:#ede8d2;"><img class="mgg-ava-img" src="/ava-duet.png" alt=""></div><div class="mgg-col"><div class="mgg-meta"><span class="mgg-name">5AI 회의실</span></div><div class="mgg-text" style="color:#8c8679;">듀엣 · 닷츠 · 제미나이 · 뮤즈 · 피클이 서로 말 받아치는 중…</div></div>`;
+    typing.innerHTML = `<div class="mgg-ava-wrap" style="background:#f8f6ec;border-color:#ede8d2;"><img class="mgg-ava-img" src="/ava-duet.png" alt=""></div><div class="mgg-col"><div class="mgg-meta"><span class="mgg-name">5AI 회의실</span></div><div class="mgg-text" style="color:#8c8679;">듀엣 · 닷츠 · 제미니 · 뮤즈 · 피클이 서로 말 받아치는 중…</div></div>`;
     bodyEl.appendChild(typing);
     bodyEl.scrollTop = bodyEl.scrollHeight;
 
@@ -4729,16 +4752,23 @@
   setInterval(renderTodayDailyPreview, 4000);
 
   // === Game-like Roaming 3D Clay Mascots (Gray Cat Sundae & Usagi) + Living Walking AI Staff ===
-  const PET_WAYPOINTS = [
-    { x: 50, y: 29 }, // 대표실
-    { x: 26, y: 49 }, // 유튜브
-    { x: 50, y: 59 }, // 라운지
-    { x: 74, y: 49 }, // SNS·블로그
-    { x: 28, y: 78 }, // 시장조사
-    { x: 72, y: 78 }, // 커머스
-    { x: 43, y: 53 }, // 복도 중앙
-    { x: 58, y: 66 }  // 카페 앞
-  ];
+  // Strict walkable wooden-floor corridor graph traced directly on office-hq-v6.jpg
+  // Every edge stays on open honey-oak wood aisles — NO walls, windows, desks, or sofas!
+  const WALK_NODES = {
+    ceo_door:  { x: 49, y: 44, adj: ['lounge_top', 'lounge_east'] },
+    lounge_top:{ x: 46, y: 47, adj: ['ceo_door', 'lounge_north', 'lounge_east'] },
+    lounge_north:{ x: 47, y: 52, adj: ['lounge_top', 'lounge_mid', 'lounge_east'] },
+    lounge_mid:{ x: 40, y: 57, adj: ['lounge_north', 'hall_left', 'center_mid'] },
+    hall_left: { x: 27, y: 56, adj: ['yt_hall', 'lounge_mid'] },
+    yt_hall:   { x: 22, y: 54, adj: ['hall_left'] },
+    lounge_east:{ x: 58, y: 46, adj: ['ceo_door', 'lounge_top', 'lounge_north', 'sns_door', 'center_mid'] },
+    sns_door:  { x: 67, y: 46, adj: ['lounge_east'] },
+    center_mid:{ x: 54, y: 66, adj: ['lounge_mid', 'lounge_east', 'bottom_hub', 'mr_aisle', 'cm_door'] },
+    mr_aisle:  { x: 44, y: 71, adj: ['center_mid', 'bottom_hub'] },
+    bottom_hub:{ x: 51, y: 74, adj: ['center_mid', 'mr_aisle', 'cm_door'] },
+    cm_door:   { x: 59, y: 73, adj: ['center_mid', 'bottom_hub', 'cm_front'] },
+    cm_front:  { x: 63, y: 76, adj: ['cm_door'] }
+  };
 
   const PET_STATE = [
     {
@@ -4746,44 +4776,53 @@
       name: '순대',
       img: '/pet-sundae.png',
       lines: ['순대 왔어~', '야옹~', '골골골', '간식 줘!', '대표님 화이팅!'],
-      x: 40, y: 56
+      node: 'lounge_mid', x: 40, y: 57
     },
     {
       id: 'usagi',
       name: '우사기',
       img: '/pet-usagi.png',
       lines: ['야하!!', '우라!', '하아~?', '이히히!', '푸르르~'],
-      x: 60, y: 58
+      node: 'center_mid', x: 54, y: 66
     }
   ];
 
   const STAFF_STATE = [
     {
-      id: 'duet', name: '듀엣', img: '/ava-duet.png', color: '#e8925c',
+      id: 'duet', name: '듀엣', img: '/char-duet.png', color: '#e8925c',
       lines: ['쇼츠 훅 다듬는 중!', '닷츠, 검토해줘~', '카피 초안 OK!', '순대 너무 귀엽다'],
-      x: 34, y: 44
+      node: 'hall_left', x: 27, y: 56
     },
     {
-      id: 'dots', name: '닷츠', img: '/ava-dots.png', color: '#9c83d8',
-      lines: ['구조 체크 완료!', '제미나이, 수치 어때?', '엣시 제목 정리 중', '피클, 반영해줘!'],
-      x: 66, y: 44
+      id: 'dots', name: '닷츠', img: '/char-dots.png', color: '#9c83d8',
+      lines: ['구조 체크 완료!', '제미니, 수치 어때?', '엣시 제목 정리 중', '피클, 반영해줘!'],
+      node: 'lounge_east', x: 58, y: 46
     },
     {
-      id: 'gemini', name: '제미나이', img: '/ava-gemini.png', color: '#6fa4dc',
+      id: 'gemini', name: '제미니', img: '/char-gemini.png', color: '#6fa4dc',
       lines: ['트렌드 급상승 중!', '검색량 뽑았어~', '우사기 또 왔네!', '시장조사 공유!'],
-      x: 30, y: 72
+      node: 'mr_aisle', x: 44, y: 71
     },
     {
-      id: 'muse', name: '뮤즈', img: '/ava-muse.png', color: '#5eb89b',
+      id: 'muse', name: '뮤즈', img: '/char-muse.png', color: '#5eb89b',
       lines: ['컷 편집 90%!', '썸네일 배색 OK', '커머스 페이지 체크', '아바라 마실 사람?'],
-      x: 68, y: 73
+      node: 'cm_door', x: 59, y: 73
     },
     {
-      id: 'pickle', name: '피클', img: '/ava-pickle.png', color: '#78b048',
+      id: 'pickle', name: '피클', img: '/char-pickle.png', color: '#78b048',
       lines: ['대표님 일정 체크!', '배포 준비 끝~', '오늘 할 일 정리 중', '순대야 이리와~'],
-      x: 50, y: 31
+      node: 'ceo_door', x: 49, y: 44
     }
   ];
+
+  function stepAlongCorridor(entity) {
+    const cur = WALK_NODES[entity.node] || WALK_NODES.center_mid;
+    const choices = cur.adj.filter(k => WALK_NODES[k]);
+    if (!choices.length) return cur;
+    const nextKey = choices[Math.floor(Math.random() * choices.length)];
+    entity.node = nextKey;
+    return WALK_NODES[nextKey];
+  }
 
   let petTimer = null;
   let staffTimer = null;
@@ -4811,9 +4850,9 @@
     `).join('');
     const staffHtml = STAFF_STATE.map(s => `
       <div class="roam-staff" id="staff-${s.id}" style="left:${s.x}%;top:${s.y}%;" title="${s.name}">
-        <div class="roam-staff-bubble" style="border-color:${s.color}55;"></div>
-        <div class="roam-staff-ava" style="border-color:${s.color};"><img src="${s.img}" alt="${s.name}"></div>
-        <div class="roam-staff-tag">${s.name}</div>
+        <div class="roam-staff-bubble" style="border-color:${s.color}66;"></div>
+        <div class="roam-staff-ava"><img src="${s.img}" alt="${s.name}"></div>
+        <div class="roam-staff-tag" style="border-color:${s.color}66;">${s.name}</div>
       </div>
     `).join('');
     layer.innerHTML = staffHtml + petsHtml;
@@ -4833,7 +4872,6 @@
       });
     });
 
-    // Immediate lively greeting so it never looks static on first view!
     setTimeout(() => {
       const s0 = document.getElementById('staff-pickle');
       const p0 = document.getElementById('pet-sundae');
@@ -4849,37 +4887,35 @@
 
     if (!petTimer) {
       petTimer = setInterval(() => {
-        PET_STATE.forEach((p, idx) => {
+        PET_STATE.forEach((p) => {
           const el = document.getElementById('pet-' + p.id);
           if (!el) return;
-          const wp = PET_WAYPOINTS[Math.floor(Math.random() * PET_WAYPOINTS.length)];
-          const nextX = wp.x + (idx === 0 ? -5 : 5);
-          const nextY = wp.y + (Math.random() * 4 - 2);
-          el.classList.toggle('face-left', nextX < p.x);
-          p.x = Math.max(15, Math.min(85, nextX));
-          p.y = Math.max(25, Math.min(85, nextY));
+          const next = stepAlongCorridor(p);
+          el.classList.toggle('face-left', next.x < p.x);
+          p.x = next.x;
+          p.y = next.y;
           el.style.left = p.x + '%';
           el.style.top = p.y + '%';
           if (Math.random() < 0.55) setTimeout(() => speakPet(el, p.lines), 1300);
         });
-      }, 3800);
+      }, 3200);
     }
 
     if (!staffTimer) {
       staffTimer = setInterval(() => {
-        // Move 2-3 staff per tick so the office feels genuinely busy & conversational
         const picks = [...STAFF_STATE].sort(() => Math.random() - 0.5).slice(0, 3);
         picks.forEach((s, i) => {
           const el = document.getElementById('staff-' + s.id);
           if (!el) return;
-          const wp = PET_WAYPOINTS[Math.floor(Math.random() * PET_WAYPOINTS.length)];
-          s.x = Math.max(16, Math.min(84, wp.x + (Math.random() * 12 - 6)));
-          s.y = Math.max(24, Math.min(84, wp.y + (Math.random() * 10 - 5)));
+          const next = stepAlongCorridor(s);
+          el.classList.toggle('face-left', next.x < s.x);
+          s.x = next.x;
+          s.y = next.y;
           el.style.left = s.x + '%';
           el.style.top = s.y + '%';
           setTimeout(() => speakBubble(el, '.roam-staff-bubble', s.lines), 700 + i * 950);
         });
-      }, 3400);
+      }, 3000);
     }
   };
   if (document.getElementById('mgg-pet-layer')) window.__mountMggPets();
