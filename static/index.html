@@ -4273,7 +4273,7 @@
     <div class="mgg-rt-bar" id="mgg-rt-bar">
       <button class="mgg-rt-btn mgg-rt-start" id="mgg-rt-auto-btn" type="button">▶ 자율 대화</button>
       <button class="mgg-rt-btn mgg-rt-more" id="mgg-rt-more-btn" type="button">한 라운드 더</button>
-      <span class="mgg-rt-status" id="mgg-rt-status">5명 대기 중</span>
+      <span class="mgg-rt-status" id="mgg-rt-status">대기 중 · 원할 때만 실행</span>
     </div>
 
     <div class="mgg-feed" id="mgg-sb-body"></div>
@@ -4317,7 +4317,7 @@
 
   let activeCh = 'roundtable';
   let aiStatus = { anthropic: false, gemini: false, openai: true, muse: false };
-  let autoLoopOn = localStorage.getItem('mgg-rt-auto') !== '0';
+  let autoLoopOn = localStorage.getItem('mgg-rt-auto-v2') === '1';
   let autoRoundCount = 0;
   const MAX_AUTO_ROUNDS = 12;
   const AUTO_INTERVAL_MS = 45000;
@@ -4594,7 +4594,7 @@
   function stopAutoLoop() {
     autoLoopOn = false;
     autoRoundCount = 0;
-    localStorage.setItem('mgg-rt-auto', '0');
+    localStorage.setItem('mgg-rt-auto-v2', '0');
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
     rtStatus.textContent = '일시정지됨';
     renderBody();
@@ -4755,7 +4755,7 @@
     if (autoLoopOn) { stopAutoLoop(); return; }
     autoLoopOn = true;
     autoRoundCount = 0;
-    localStorage.setItem('mgg-rt-auto', '1');
+    localStorage.setItem('mgg-rt-auto-v2', '1');
     renderBody();
     const t = AUTO_TOPICS[autoTopicIdx % AUTO_TOPICS.length];
     autoTopicIdx++;
