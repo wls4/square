@@ -274,7 +274,8 @@ def roundtable_chat():
     import time as _t
     data = request.get_json(silent=True) or {}
     topic = str(data.get("message", "")).strip()[:800]
-    if not topic:
+    continue_mode = bool(data.get("continue_mode"))
+    if not topic and not continue_mode:
         return jsonify(ok=False, error="empty_message"), 400
 
     keys = _get_keys()
@@ -286,22 +287,39 @@ def roundtable_chat():
             message="최소 1개 이상의 AI 키(Claude/Gemini/OpenAI)가 연결돼 있어야 5AI 회의가 열려요!",
         ), 503
 
-    transcript = []
+    threads = _read_dock_history()
+    existing = threads.get("roundtable") or []
+    recent_ctx = existing[-10:]
+    if not topic and recent_ctx:
+        # Find last human topic or summarize ongoing thread
+        human_msgs = [x.get("text", "") for x in recent_ctx if x.get("who") == "me" and x.get("text")]
+        topic = human_msgs[-1] if human_msgs else "방금 나온 회의 내용을 구체적인 실행안으로 이어서 논의해 주세요."
+
+    transcript = [{"name": x.get("name", "").split()[-1] or "팀원", "text": str(x.get("text", ""))[:220]} for x in recent_ctx[-6:]]
     replies = []
     base_ts = int(_t.time() * 1000)
 
-    for idx, m in enumerate(ROUNDTABLE_MEMBERS):
+    # Rotate starting speaker on continue rounds so conversation feels alive!
+    start_offset = int(data.get("round_num", 0) or 0) % len(ROUNDTABLE_MEMBERS)
+    ordered = ROUNDTABLE_MEMBERS[start_offset:] + ROUNDTABLE_MEMBERS[:start_offset]
+
+    for idx, m in enumerate(ordered):
         provider = m["prefer"] if m["prefer"] in available else available[idx % len(available)]
-        prior_text = "\n".join(f"- {t['name']}: {t['text']}" for t in transcript) or "(아직 발언 없음 — 먼저 운을 떼 주세요)"
+        prior_text = "\n".join(f"- {t['name']}: {t['text']}" for t in transcript[-6:]) or "(아직 발언 없음 — 먼저 운을 떼 주세요)"
+        round_hint = (
+            "지금은 이어서 자율 토론하는 라운드야! 앞사람 아이디어의 빈틈을 짚거나, 구체적인 담당/다음 행동으로 한 단계 더 발전시켜."
+            if continue_mode else
+            "대표님이 던진 새 주제야! 각자 역할 관점으로 첫 의견을 던지고 다음 사람에게 바통을 넘겨."
+        )
         sys_prompt = (
             f"너는 'mgg' 회사의 5AI 회의실 멤버 '{m['name']}' ({m['role']})야.\n"
-            "같이 회의 중인 동료: 듀엣(아이디어·카피), 닷츠(기획·구조), 제미나이(트렌드·리서치), 뮤즈(영상·넬스월드·커머스), 피클(실제 실행·일정).\n"
+            "동료: 듀엣(아이디어·카피), 닷츠(기획·구조), 제미나이(트렌드·리서치), 뮤즈(영상·넬스월드·커머스), 피클(실제 실행·일정).\n"
+            f"{round_hint}\n"
             "규칙:\n"
-            "1. 소민진 대표님이 던진 주제에 대해 **앞선 동료들의 이름을 불러 반응하며** 2~3문장으로 짧고 생동감 있게 대화해!\n"
-            "2. 너무 딱딱한 보고서 말투 말고 실제 팀 채팅처럼 티키타카해. 중복 없이 네 역할 관점으로 한 걸음 더 밀어붙여.\n"
-            "3. JSON 말고 순수 한국어 대사만 출력해."
+            "1. **앞선 동료 이름을 꼭 불러 반응**하며 2문장으로 짧고 찰지게 말해!\n"
+            "2. 이름 접두사('닷츠:') 붙이지 말고 순수 한국어 대사만 출력해."
         )
-        user_prompt = f"[대표님 주제]\n{topic}\n\n[지금까지 나온 대화]\n{prior_text}\n\n이제 {m['name']} 차례예요. 앞사람 말을 받아쳐서 짧게 답하세요."
+        user_prompt = f"[회의 주제]\n{topic}\n\n[직전 대화]\n{prior_text}\n\n이제 {m['name']} 차례예요."
         try:
             if provider == "anthropic":
                 raw = _call_anthropic(keys["anthropic"], sys_prompt, user_prompt, [])
@@ -312,6 +330,9 @@ def roundtable_chat():
             else:
                 raw = _call_gemini(keys["gemini"], sys_prompt, user_prompt, [], research=(m["id"] == "gemini"))
             text = raw.strip().strip('"')
+            for prefix in (f"{m['name']}:", f"- {m['name']}:", f"{m['ico']} {m['name']}:"):
+                if text.startswith(prefix):
+                    text = text[len(prefix):].strip()
         except Exception as exc:
             text = f"(잠시 응답 지연됐어요: {str(exc)[:60]})"
 
@@ -323,24 +344,23 @@ def roundtable_chat():
             "name": f"{m['ico']} {m['name']}",
             "provider": provider,
             "text": text,
-            "ts": base_ts + (idx + 1) * 800,
+            "ts": base_ts + (idx + 1) * 700,
         }
         transcript.append({"name": m["name"], "text": text})
         replies.append(entry)
 
-    # Persist into dock_history roundtable thread
-    threads = _read_dock_history()
-    cur = threads.get("roundtable") or []
-    cur.append({
-        "id": f"rt-u-{base_ts}",
-        "who": "me",
-        "agent": "roundtable",
-        "name": "민진님",
-        "text": topic,
-        "ts": base_ts,
-    })
-    cur.extend(replies)
-    threads["roundtable"] = cur[-100:]
+    # Persist cleanly into server dock_history roundtable thread
+    if not continue_mode:
+        existing.append({
+            "id": f"rt-u-{base_ts}",
+            "who": "me",
+            "agent": "roundtable",
+            "name": "민진 대표님",
+            "text": topic,
+            "ts": base_ts,
+        })
+    existing.extend(replies)
+    threads["roundtable"] = existing[-100:]
     _write_dock_history(threads)
 
     return jsonify(ok=True, replies=replies)
