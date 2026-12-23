@@ -1657,6 +1657,81 @@
   }
   .roam-pet-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
+  /* === DM Unread Badges on Left Sidebar === */
+  .mgg-unread-badge {
+    margin-left: auto;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: #ef5b5b;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    box-shadow: 0 1px 4px rgba(239, 91, 91, 0.35);
+    flex-shrink: 0;
+  }
+  .mgg-ham-btn { position: relative; }
+  .mgg-ham-unread {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: #ef5b5b;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #fff;
+  }
+
+  /* === Sit & Coffee-Sipping Animation === */
+  .roam-staff.is-coffee .roam-staff-ava {
+    animation: staffSitSip 1.5s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  .roam-pet.is-sit .roam-pet-sprite {
+    animation: petSit 1.8s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  .roam-coffee-cup {
+    position: absolute;
+    right: -4px;
+    bottom: 18px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px) scale(0.7);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+  }
+  .roam-staff.is-coffee .roam-coffee-cup {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    animation: cupSip 1.5s ease-in-out infinite;
+  }
+  @keyframes staffSitSip {
+    0%, 100% { transform: translateY(5px) scaleY(0.84) scaleX(1.07); }
+    50% { transform: translateY(6px) scaleY(0.81) scaleX(1.09); }
+  }
+  @keyframes petSit {
+    0%, 100% { transform: translateY(4px) scaleY(0.86) scaleX(1.06); }
+    50% { transform: translateY(5px) scaleY(0.83) scaleX(1.08); }
+  }
+  @keyframes cupSip {
+    0%, 100% { transform: translateY(1px) rotate(-8deg); }
+    50% { transform: translateY(-5px) rotate(-22deg); }
+  }
+
   /* === Living Walking 3D Clay AI Staff Figurines === */
   .roam-staff {
     position: absolute;
@@ -4304,6 +4379,7 @@
       if (changed) {
         localStorage.setItem(STORE_KEY, JSON.stringify(merged));
         renderBody();
+        renderRail();
       }
     } catch {}
   }
@@ -4322,30 +4398,74 @@
         list.push({ id: rid, who: 'ai', agent: 'pickle', member: 'pickle', name: '피클', text: item.reply, ts: item.acked_at || Date.now() });
         changed = true;
       });
-      if (changed) { saveThread('pickle', list); if (activeCh === 'pickle') renderBody(); }
+      if (changed) { saveThread('pickle', list); if (activeCh === 'pickle') { markChannelRead('pickle'); renderBody(); } renderRail(); }
     } catch {}
+  }
+
+  const READ_KEY = 'mgg-ch-last-read-v1';
+  function getLastReadMap() {
+    try { return JSON.parse(localStorage.getItem(READ_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function markChannelRead(ch) {
+    const map = getLastReadMap();
+    map[ch] = Date.now();
+    localStorage.setItem(READ_KEY, JSON.stringify(map));
+  }
+  function getUnreadCount(ch) {
+    if (ch === activeCh && !sb.classList.contains('chat-closed')) return 0;
+    const lr = getLastReadMap()[ch] || 0;
+    return loadMsgs(ch).filter(m => m && m.who !== 'me' && (m.ts || 0) > lr).length;
+  }
+  function updateHamBadge() {
+    const hdrBtn = document.getElementById('mgg-rail-toggle-hdr');
+    if (!hdrBtn) return;
+    const old = hdrBtn.querySelector('.mgg-ham-unread');
+    if (old) old.remove();
+    const total = CH_IDS.reduce((sum, id) => sum + getUnreadCount(id), 0);
+    if (total > 0) {
+      const b = document.createElement('span');
+      b.className = 'mgg-ham-unread';
+      b.textContent = total > 9 ? '9+' : String(total);
+      hdrBtn.appendChild(b);
+    }
+  }
+  // Initialize last-read timestamps once so old pre-existing messages don't all pop as unread
+  if (!localStorage.getItem(READ_KEY)) {
+    const init = {};
+    CH_IDS.forEach(id => { init[id] = Date.now(); });
+    localStorage.setItem(READ_KEY, JSON.stringify(init));
   }
 
   function renderRail() {
     const isOn = id => id === 'pickle' || (id === 'gpt' && aiStatus.openai) || (id === 'claude' && aiStatus.anthropic) || (id === 'gemini' && aiStatus.gemini);
     railFav.innerHTML = CH_IDS.filter(id => CHANNELS[id].group === 'fav').map(id => {
       const c = CHANNELS[id];
+      const unread = getUnreadCount(id);
       return `<button class="mgg-ch-row ${id === activeCh ? 'active' : ''}" data-ch="${id}" type="button">
         <span class="mgg-ch-hash" style="color:${c.hashColor};">#</span>
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.label)}</span>
+        ${unread ? `<span class="mgg-unread-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
       </button>`;
     }).join('');
     railDm.innerHTML = CH_IDS.filter(id => CHANNELS[id].group === 'dm').map(id => {
       const c = CHANNELS[id];
+      const unread = getUnreadCount(id);
       return `<button class="mgg-ch-row ${id === activeCh ? 'active' : ''}" data-ch="${id}" type="button">
         <img class="mgg-ch-mini-ava" src="${c.img}" alt="">
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.label)}</span>
-        <span class="mgg-ch-dot-on" style="background:${isOn(id) ? '#7ec96e' : '#ddd8cc'};"></span>
+        ${unread
+          ? `<span class="mgg-unread-badge">${unread > 9 ? '9+' : unread}</span>`
+          : `<span class="mgg-ch-dot-on" style="background:${isOn(id) ? '#7ec96e' : '#ddd8cc'};"></span>`}
       </button>`;
     }).join('');
     document.querySelectorAll('.mgg-ch-row[data-ch]').forEach(btn => {
-      btn.addEventListener('click', () => { activeCh = btn.dataset.ch; renderAll(); });
+      btn.addEventListener('click', () => {
+        activeCh = btn.dataset.ch;
+        markChannelRead(activeCh);
+        renderAll();
+      });
     });
+    updateHamBadge();
   }
 
   function renderBody() {
@@ -4752,22 +4872,24 @@
   setInterval(renderTodayDailyPreview, 4000);
 
   // === Game-like Roaming 3D Clay Mascots (Gray Cat Sundae & Usagi) + Living Walking AI Staff ===
-  // Strict walkable wooden-floor corridor graph traced directly on office-hq-v6.jpg
-  // Every edge stays on open honey-oak wood aisles — NO walls, windows, desks, or sofas!
+  // EXACT walkable wooden-floor graph traced directly from the user's yellow highlighter map!
+  // Zero furniture/walls/humans crossed, zero character stacking via occupied-node check!
   const WALK_NODES = {
-    ceo_door:  { x: 49, y: 44, adj: ['lounge_top', 'lounge_east'] },
-    lounge_top:{ x: 46, y: 47, adj: ['ceo_door', 'lounge_north', 'lounge_east'] },
-    lounge_north:{ x: 47, y: 52, adj: ['lounge_top', 'lounge_mid', 'lounge_east'] },
-    lounge_mid:{ x: 40, y: 57, adj: ['lounge_north', 'hall_left', 'center_mid'] },
-    hall_left: { x: 27, y: 56, adj: ['yt_hall', 'lounge_mid'] },
-    yt_hall:   { x: 22, y: 54, adj: ['hall_left'] },
-    lounge_east:{ x: 58, y: 46, adj: ['ceo_door', 'lounge_top', 'lounge_north', 'sns_door', 'center_mid'] },
-    sns_door:  { x: 67, y: 46, adj: ['lounge_east'] },
-    center_mid:{ x: 54, y: 66, adj: ['lounge_mid', 'lounge_east', 'bottom_hub', 'mr_aisle', 'cm_door'] },
-    mr_aisle:  { x: 44, y: 71, adj: ['center_mid', 'bottom_hub'] },
-    bottom_hub:{ x: 51, y: 74, adj: ['center_mid', 'mr_aisle', 'cm_door'] },
-    cm_door:   { x: 59, y: 73, adj: ['center_mid', 'bottom_hub', 'cm_front'] },
-    cm_front:  { x: 63, y: 76, adj: ['cm_door'] }
+    ceo_mid:     { x: 49, y: 42, coffee: true,  adj: ['ceo_right', 'east_top'] },
+    ceo_right:   { x: 56, y: 40, coffee: false, adj: ['ceo_mid', 'east_top'] },
+    east_top:    { x: 55, y: 47, coffee: false, adj: ['ceo_mid', 'ceo_right', 'east_mid'] },
+    east_mid:    { x: 63, y: 50, coffee: true,  adj: ['east_top', 'east_low'] },
+    east_low:    { x: 68, y: 53, coffee: true,  adj: ['east_mid'] },
+
+    bar_left:    { x: 25, y: 57, coffee: true,  adj: ['mr_top'] },
+    mr_top:      { x: 34, y: 63, coffee: true,  adj: ['bar_left', 'center_v'] },
+    mr_left_rim: { x: 22, y: 74, coffee: false, adj: ['mr_front'] },
+    mr_front:    { x: 31, y: 79, coffee: false, adj: ['mr_left_rim', 'mr_right'] },
+    mr_right:    { x: 41, y: 75, coffee: false, adj: ['mr_front', 'center_v'] },
+    center_v:    { x: 50, y: 72, coffee: true,  adj: ['mr_top', 'mr_right', 'cm_v1'] },
+    cm_v1:       { x: 59, y: 77, coffee: false, adj: ['center_v', 'cm_front'] },
+    cm_front:    { x: 66, y: 80, coffee: false, adj: ['cm_v1', 'cm_right'] },
+    cm_right:    { x: 74, y: 75, coffee: true,  adj: ['cm_front'] }
   };
 
   const PET_STATE = [
@@ -4775,15 +4897,15 @@
       id: 'sundae',
       name: '순대',
       img: '/pet-sundae.png',
-      lines: ['순대 왔어~', '야옹~', '골골골', '간식 줘!', '대표님 화이팅!'],
-      node: 'lounge_mid', x: 40, y: 57
+      lines: ['순대 왔어~', '야옹~', '식빵 굽는 중~', '간식 줘!', '골골골'],
+      node: 'bar_left', x: 25, y: 57
     },
     {
       id: 'usagi',
       name: '우사기',
       img: '/pet-usagi.png',
       lines: ['야하!!', '우라!', '하아~?', '이히히!', '푸르르~'],
-      node: 'center_mid', x: 54, y: 66
+      node: 'mr_front', x: 31, y: 79
     }
   ];
 
@@ -4791,35 +4913,48 @@
     {
       id: 'duet', name: '듀엣', img: '/char-duet.png', color: '#e8925c',
       lines: ['쇼츠 훅 다듬는 중!', '닷츠, 검토해줘~', '카피 초안 OK!', '순대 너무 귀엽다'],
-      node: 'hall_left', x: 27, y: 56
+      coffeeLines: ['홀짝~ 아바라 최고!', '☕ 잠깐 앉아서 쉬는 중~', '카페라떼 마실 사람?'],
+      node: 'ceo_right', x: 56, y: 40
     },
     {
       id: 'dots', name: '닷츠', img: '/char-dots.png', color: '#9c83d8',
       lines: ['구조 체크 완료!', '제미니, 수치 어때?', '엣시 제목 정리 중', '피클, 반영해줘!'],
-      node: 'lounge_east', x: 58, y: 46
+      coffeeLines: ['☕ 커피 한 모금~', '잠깐 앉아서 아이디어 정리', '따뜻한 아메리카노!'],
+      node: 'east_mid', x: 63, y: 50
     },
     {
       id: 'gemini', name: '제미니', img: '/char-gemini.png', color: '#6fa4dc',
       lines: ['트렌드 급상승 중!', '검색량 뽑았어~', '우사기 또 왔네!', '시장조사 공유!'],
-      node: 'mr_aisle', x: 44, y: 71
+      coffeeLines: ['☕ 카페인 충전 중!', '잠깐 쉬고 리서치 고고~', '홀짝~'],
+      node: 'mr_top', x: 34, y: 63
     },
     {
       id: 'muse', name: '뮤즈', img: '/char-muse.png', color: '#5eb89b',
       lines: ['컷 편집 90%!', '썸네일 배색 OK', '커머스 페이지 체크', '아바라 마실 사람?'],
-      node: 'cm_door', x: 59, y: 73
+      coffeeLines: ['☕ 달달한 바닐라 라떼~', '앉아서 영상 검토 중', '잠깐 숨 돌리기!'],
+      node: 'cm_right', x: 74, y: 75
     },
     {
       id: 'pickle', name: '피클', img: '/char-pickle.png', color: '#78b048',
       lines: ['대표님 일정 체크!', '배포 준비 끝~', '오늘 할 일 정리 중', '순대야 이리와~'],
-      node: 'ceo_door', x: 49, y: 44
+      coffeeLines: ['☕ 대표님 커피 타 왔어요!', '잠깐 앉아서 브리핑 정리~', '홀짝~'],
+      node: 'center_v', x: 50, y: 72
     }
   ];
 
+  function getOccupiedNodes(excludeId) {
+    const occ = new Set();
+    PET_STATE.forEach(p => { if (p.id !== excludeId) occ.add(p.node); });
+    STAFF_STATE.forEach(s => { if (s.id !== excludeId) occ.add(s.node); });
+    return occ;
+  }
+
   function stepAlongCorridor(entity) {
-    const cur = WALK_NODES[entity.node] || WALK_NODES.center_mid;
-    const choices = cur.adj.filter(k => WALK_NODES[k]);
-    if (!choices.length) return cur;
-    const nextKey = choices[Math.floor(Math.random() * choices.length)];
+    const cur = WALK_NODES[entity.node] || WALK_NODES.center_v;
+    const occ = getOccupiedNodes(entity.id);
+    const freeAdj = cur.adj.filter(k => WALK_NODES[k] && !occ.has(k));
+    if (!freeAdj.length) return cur;
+    const nextKey = freeAdj[Math.floor(Math.random() * freeAdj.length)];
     entity.node = nextKey;
     return WALK_NODES[nextKey];
   }
@@ -4852,6 +4987,7 @@
       <div class="roam-staff" id="staff-${s.id}" style="left:${s.x}%;top:${s.y}%;" title="${s.name}">
         <div class="roam-staff-bubble" style="border-color:${s.color}66;"></div>
         <div class="roam-staff-ava"><img src="${s.img}" alt="${s.name}"></div>
+        <div class="roam-coffee-cup" aria-hidden="true">☕</div>
         <div class="roam-staff-tag" style="border-color:${s.color}66;">${s.name}</div>
       </div>
     `).join('');
@@ -4861,6 +4997,7 @@
       const el = document.getElementById('pet-' + p.id);
       if (el) el.addEventListener('click', (e) => {
         e.stopPropagation();
+        el.classList.toggle('is-sit');
         speakPet(el, p.lines);
       });
     });
@@ -4868,20 +5005,23 @@
       const el = document.getElementById('staff-' + s.id);
       if (el) el.addEventListener('click', (e) => {
         e.stopPropagation();
-        speakBubble(el, '.roam-staff-bubble', s.lines);
+        const sipping = !el.classList.contains('is-coffee');
+        el.classList.toggle('is-coffee', sipping);
+        speakBubble(el, '.roam-staff-bubble', sipping ? s.coffeeLines : s.lines);
       });
     });
 
+    // Show immediate lively greeting + coffee break on load!
     setTimeout(() => {
       const s0 = document.getElementById('staff-pickle');
       const p0 = document.getElementById('pet-sundae');
-      if (s0) speakBubble(s0, '.roam-staff-bubble', ['오늘도 화이팅!']);
-      if (p0) speakPet(p0, ['순대 왔어~']);
+      if (s0) { s0.classList.add('is-coffee'); speakBubble(s0, '.roam-staff-bubble', ['☕ 커피 타 왔어요!']); }
+      if (p0) { p0.classList.add('is-sit'); speakPet(p0, ['식빵 굽는 중~']); }
     }, 600);
     setTimeout(() => {
-      const s1 = document.getElementById('staff-duet');
+      const s1 = document.getElementById('staff-dots');
       const p1 = document.getElementById('pet-usagi');
-      if (s1) speakBubble(s1, '.roam-staff-bubble', ['쇼츠 훅 아이디어 나왔어!']);
+      if (s1) { s1.classList.add('is-coffee'); speakBubble(s1, '.roam-staff-bubble', ['☕ 잠깐 쉬고 아이디어!']); }
       if (p1) speakPet(p1, ['야하!!']);
     }, 1800);
 
@@ -4890,15 +5030,21 @@
         PET_STATE.forEach((p) => {
           const el = document.getElementById('pet-' + p.id);
           if (!el) return;
+          if (Math.random() < 0.35) {
+            el.classList.add('is-sit');
+            speakPet(el, ['식빵 굽는 중~', '골골골', '잠깐 쉴래~']);
+            return;
+          }
+          el.classList.remove('is-sit');
           const next = stepAlongCorridor(p);
           el.classList.toggle('face-left', next.x < p.x);
           p.x = next.x;
           p.y = next.y;
           el.style.left = p.x + '%';
           el.style.top = p.y + '%';
-          if (Math.random() < 0.55) setTimeout(() => speakPet(el, p.lines), 1300);
+          if (Math.random() < 0.5) setTimeout(() => speakPet(el, p.lines), 1300);
         });
-      }, 3200);
+      }, 3600);
     }
 
     if (!staffTimer) {
@@ -4907,15 +5053,30 @@
         picks.forEach((s, i) => {
           const el = document.getElementById('staff-' + s.id);
           if (!el) return;
+          const curNode = WALK_NODES[s.node];
+          // 40% chance on a coffee node to sit down & sip coffee instead of moving!
+          if (curNode && curNode.coffee && Math.random() < 0.42) {
+            el.classList.add('is-coffee');
+            setTimeout(() => speakBubble(el, '.roam-staff-bubble', s.coffeeLines), 400 + i * 700);
+            return;
+          }
+          el.classList.remove('is-coffee');
           const next = stepAlongCorridor(s);
           el.classList.toggle('face-left', next.x < s.x);
           s.x = next.x;
           s.y = next.y;
           el.style.left = s.x + '%';
           el.style.top = s.y + '%';
-          setTimeout(() => speakBubble(el, '.roam-staff-bubble', s.lines), 700 + i * 950);
+          setTimeout(() => {
+            if (next.coffee && Math.random() < 0.5) {
+              el.classList.add('is-coffee');
+              speakBubble(el, '.roam-staff-bubble', s.coffeeLines);
+            } else {
+              speakBubble(el, '.roam-staff-bubble', s.lines);
+            }
+          }, 900 + i * 850);
         });
-      }, 3000);
+      }, 3400);
     }
   };
   if (document.getElementById('mgg-pet-layer')) window.__mountMggPets();
