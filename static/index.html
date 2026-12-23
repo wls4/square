@@ -1511,6 +1511,158 @@
     margin-bottom: 12px;
   }
 
+  /* === Today Live Dashboard (Date / Clock / Seoul Weather / Outfit / Daily Preview) === */
+  .today-bar {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr 1.3fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 900px) {
+    .today-bar { grid-template-columns: 1fr; }
+  }
+  .tb-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(40, 32, 24, 0.08);
+    border-radius: 18px;
+    padding: 13px 15px;
+    box-shadow: 0 4px 16px rgba(40, 32, 24, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tb-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8a7f73;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tb-clock-date { font-size: 15px; font-weight: 800; color: #2b241d; }
+  .tb-clock-time { font-size: 24px; font-weight: 850; color: #3d7a2a; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.15; }
+  .tb-weather-row { display: flex; align-items: center; gap: 10px; }
+  .tb-weather-ico { font-size: 28px; line-height: 1; }
+  .tb-weather-temp { font-size: 23px; font-weight: 850; color: #2b241d; font-variant-numeric: tabular-nums; }
+  .tb-weather-desc { font-size: 12px; font-weight: 650; color: #6c6257; }
+  .tb-outfit-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff4ec; border: 1px solid #f7d8c2; color: #9c4a21;
+    border-radius: 11px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; line-height: 1.35;
+  }
+  .tb-daily-list { display: flex; flex-direction: column; gap: 4px; }
+  .tb-daily-item {
+    display: flex; align-items: center; gap: 7px;
+    background: #f9f6f0; border: 0; border-radius: 10px; padding: 5px 8px;
+    font-size: 12px; font-weight: 600; color: #362e26; cursor: pointer; text-align: left;
+  }
+  .tb-daily-item:hover { background: #f2ede3; }
+  .tb-daily-item.done { opacity: 0.55; text-decoration: line-through; }
+  .tb-daily-chk {
+    width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #cbc2b6;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 9px; color: #fff; flex-shrink: 0; background: #fff;
+  }
+  .tb-daily-item.done .tb-daily-chk { background: #5a9e3e; border-color: #5a9e3e; }
+  .tb-more-link { font-size: 11px; font-weight: 700; color: #4c6ef5; background: none; border: 0; cursor: pointer; padding: 0; }
+
+  /* === Floating Cone Location Pin (replaces ellipse rings) === */
+  .pin-marker {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pin-cone {
+    width: 34px;
+    height: 44px;
+    filter: drop-shadow(0 6px 8px rgba(38, 28, 18, 0.24));
+    animation: pinBob 1.7s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+  .pin-shadow {
+    width: 18px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(38, 28, 18, 0.24);
+    margin-top: -2px;
+    animation: pinShadow 1.7s ease-in-out infinite;
+  }
+  @keyframes pinBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-9px); }
+  }
+  @keyframes pinShadow {
+    0%, 100% { transform: scale(1); opacity: 0.35; }
+    50% { transform: scale(0.65); opacity: 0.16; }
+  }
+
+  /* === Game-like Roaming Mascots (Cat & Usagi) === */
+  .pet-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 7;
+    overflow: hidden;
+  }
+  .roam-pet {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -82%);
+    transition: left 3.6s cubic-bezier(0.35, 0.05, 0.35, 0.95), top 3.6s cubic-bezier(0.35, 0.05, 0.35, 0.95);
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+  }
+  .roam-pet-sprite {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 4px 5px rgba(40, 30, 20, 0.22));
+    animation: petWalkHop 0.65s ease-in-out infinite;
+  }
+  .roam-pet.face-left .roam-pet-sprite svg { transform: scaleX(-1); }
+  .roam-pet.is-jump .roam-pet-sprite { animation: petJump 0.45s ease-out 1; }
+  .roam-pet-bubble {
+    position: absolute;
+    left: 50%;
+    bottom: 42px;
+    transform: translateX(-50%) scale(0.85);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(40, 32, 24, 0.12);
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #3a3026;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(40, 32, 24, 0.12);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .roam-pet-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  @keyframes petWalkHop {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-4px) rotate(2deg); }
+  }
+  @keyframes petJump {
+    0% { transform: translateY(0px) scale(1); }
+    45% { transform: translateY(-16px) scale(1.12); }
+    100% { transform: translateY(0px) scale(1); }
+  }
+  @keyframes earWiggle {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(5deg); }
+  }
+  .usagi-ears { transform-origin: 22px 18px; animation: earWiggle 1.2s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -1588,6 +1740,33 @@
 </div>
 
 <div class="app">
+  <!-- Live Today Dashboard: Korea Date, Clock, Seoul Weather, Outfit Recommendation & Daily Preview -->
+  <section class="today-bar" id="today-bar" aria-label="오늘 날짜 · 시간 · 날씨 · 옷차림 · 데일리 업무">
+    <div class="tb-card">
+      <div class="tb-eyebrow"><span>🇰🇷 서울 · 실시간</span><span id="tb-week-badge">12월</span></div>
+      <div class="tb-clock-date" id="tb-date-text">2026년 12월 23일 (수)</div>
+      <div class="tb-clock-time" id="tb-time-text">--:--:--</div>
+    </div>
+    <div class="tb-card">
+      <div class="tb-eyebrow"><span>☁️ 오늘 날씨 & 옷차림</span><span id="tb-rain-text">확인 중…</span></div>
+      <div class="tb-weather-row">
+        <div class="tb-weather-ico" id="tb-w-ico">🌤️</div>
+        <div>
+          <div class="tb-weather-temp" id="tb-w-temp">--°C</div>
+          <div class="tb-weather-desc" id="tb-w-desc">서울 용산구 날씨 불러오는 중…</div>
+        </div>
+      </div>
+      <div class="tb-outfit-pill" id="tb-outfit">🧥 기온 확인 후 옷차림 추천해 드릴게요</div>
+    </div>
+    <div class="tb-card">
+      <div class="tb-eyebrow">
+        <span id="tb-daily-head">✅ 오늘의 데일리 업무</span>
+        <button class="tb-more-link" type="button" id="tb-daily-jump">전체 보기 ↓</button>
+      </div>
+      <div class="tb-daily-list" id="tb-daily-list"></div>
+    </div>
+  </section>
+
   <header class="hud" aria-label="mgg 회사 상태 HUD">
     <div class="hud-top">
       <div class="brand-row">
@@ -2112,22 +2291,26 @@
     if (view === 'hq') {
       navEl.style.display = 'none';
       const rooms = [
-        { id: 'ceo',  label: '🏢 대표실',   px: 50, py: 9,  hit: 'left:31%;top:10%;width:38%;height:26%;', cx: 500, cy: 230, rx: 195, ry: 138 },
-        { id: 'yt',   label: '🎬 유튜브팀', px: 22, py: 29, hit: 'left:7%;top:31%;width:39%;height:26%;',  cx: 265, cy: 435, rx: 205, ry: 138 },
-        { id: 'ig',   label: '📱 SNS·블로그', px: 78, py: 29, hit: 'left:54%;top:31%;width:39%;height:26%;', cx: 735, cy: 435, rx: 205, ry: 138 },
-        { id: 'cafe', label: '☕ 라운지',   px: 50, py: 44, hit: 'left:33%;top:46%;width:34%;height:23%;', cx: 500, cy: 565, rx: 175, ry: 120 },
-        { id: 'mr',   label: '🔎 시장조사', px: 22, py: 92, hit: 'left:7%;top:62%;width:39%;height:28%;',  cx: 268, cy: 760, rx: 208, ry: 150 },
-        { id: 'cm',   label: '🛍️ 커머스팀', px: 78, py: 92, hit: 'left:54%;top:62%;width:39%;height:28%;', cx: 732, cy: 760, rx: 208, ry: 150 }
+        { id: 'ceo',  label: '🏢 대표실',   px: 50, py: 9,  hit: 'left:31%;top:10%;width:38%;height:26%;', pinX: 50, pinY: 22 },
+        { id: 'yt',   label: '🎬 유튜브팀', px: 22, py: 29, hit: 'left:7%;top:31%;width:39%;height:26%;',  pinX: 25, pinY: 42 },
+        { id: 'ig',   label: '📱 SNS·블로그', px: 78, py: 29, hit: 'left:54%;top:31%;width:39%;height:26%;', pinX: 74, pinY: 42 },
+        { id: 'cafe', label: '☕ 라운지',   px: 50, py: 44, hit: 'left:33%;top:46%;width:34%;height:23%;', pinX: 50, pinY: 56 },
+        { id: 'mr',   label: '🔎 시장조사', px: 22, py: 92, hit: 'left:7%;top:62%;width:39%;height:28%;',  pinX: 26, pinY: 74 },
+        { id: 'cm',   label: '🛍️ 커머스팀', px: 78, py: 92, hit: 'left:54%;top:62%;width:39%;height:28%;', pinX: 74, pinY: 74 }
       ];
+      const activeRoomMeta = rooms.find(r => r.id === activeHqRoom) || rooms[0];
+      const pinColor = HQ_ROOMS[activeRoomMeta.id].stroke || '#e06d3a';
 
       stageEl.innerHTML = `
         <img src="office-hq-v3.png" alt="mgg 6개 방 클레이 미니어처 캠퍼스 — 대표실, 유튜브팀, 인스타팀, 카페 라운지, 시장조사팀, 커머스팀">
-        <svg class="ring-layer" viewBox="0 0 1000 1000" aria-hidden="true">
-          ${rooms.map(rm => {
-            const act = activeHqRoom === rm.id;
-            return `<ellipse class="ring-ellipse ${act ? 'active' : ''}" cx="${rm.cx}" cy="${rm.cy}" rx="${rm.rx}" ry="${rm.ry}" stroke="${HQ_ROOMS[rm.id].stroke}"></ellipse>`;
-          }).join('')}
-        </svg>
+        <div class="pin-marker" style="left:${activeRoomMeta.pinX}%;top:${activeRoomMeta.pinY}%;" aria-hidden="true">
+          <svg class="pin-cone" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 2C9.716 2 3 8.716 3 17C3 28.2 18 44 18 44C18 44 33 28.2 33 17C33 8.716 26.284 2 18 2Z" fill="${pinColor}" stroke="#ffffff" stroke-width="2.6"/>
+            <circle cx="18" cy="17" r="6.2" fill="#ffffff"/>
+          </svg>
+          <div class="pin-shadow"></div>
+        </div>
+        <div class="pet-layer" id="mgg-pet-layer"></div>
         ${rooms.map(rm => `<button class="room-hit" data-hq="${rm.id}" style="${rm.hit}" type="button" aria-label="${rm.label} 선택"></button>`).join('')}
         ${rooms.map(rm => {
           const act = activeHqRoom === rm.id;
@@ -2137,6 +2320,7 @@
           return `<button class="room-pill ${act ? 'is-active' : ''}" data-hq="${rm.id}" style="left:${rm.px}%;top:${rm.py}%;${bg}" type="button">${rm.label}${st ? ` <span class="pill-pct">${st.pct}%</span>` : ''}</button>`;
         }).join('')}
       `;
+      if (window.__mountMggPets) window.__mountMggPets();
 
       stageEl.querySelectorAll('[data-hq]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4370,6 +4554,195 @@
   const shouldOpen = savedOpen === null ? (window.innerWidth > 980) : savedOpen === '1';
   setOpen(shouldOpen);
   setInterval(syncPickleReplies, 20000);
+  // === Live Korea Clock, Seoul Weather, Outfit Recommendation & Daily Preview ===
+  function updateLiveClock() {
+    const now = new Date();
+    const dateFmt = new Intl.DateTimeFormat('ko-KR', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short'
+    });
+    const timeFmt = new Intl.DateTimeFormat('ko-KR', {
+      timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    });
+    const dEl = document.getElementById('tb-date-text');
+    const tEl = document.getElementById('tb-time-text');
+    const wEl = document.getElementById('tb-week-badge');
+    if (dEl) dEl.textContent = dateFmt.format(now);
+    if (tEl) tEl.textContent = timeFmt.format(now);
+    if (wEl) wEl.textContent = KST_TODAY.weekLabel;
+  }
+  updateLiveClock();
+  setInterval(updateLiveClock, 1000);
+
+  function outfitForTemp(t, rainProb) {
+    let tip = '';
+    if (t <= 0) tip = '롱패딩 · 기모 이너 · 목도리 · 장갑 필수!';
+    else if (t <= 5) tip = '두꺼운 패딩/울코트 · 니트 · 목도리 추천';
+    else if (t <= 9) tip = '코트 · 히트텍 · 니트 레이어드 추천';
+    else if (t <= 14) tip = '자켓 · 가디건 · 트렌치코트 딱 좋아요';
+    else if (t <= 19) tip = '맨투맨 · 셔츠 · 얇은 자켓 추천';
+    else if (t <= 23) tip = '긴팔 티 · 얇은 가디건이면 충분해요';
+    else tip = '반팔 · 린넨 등 시원한 옷차림 추천';
+    if (rainProb >= 40) tip += ' ☂️ 작은 우산 챙기세요!';
+    return tip;
+  }
+  function weatherMeta(code) {
+    if (code === 0) return ['☀️', '맑음'];
+    if (code <= 2) return ['⛅', '구름 조금'];
+    if (code === 3) return ['☁️', '흐림'];
+    if (code <= 48) return ['🌫️', '안개'];
+    if (code <= 57) return ['🌦️', '이슬비'];
+    if (code <= 67) return ['🌧️', '비'];
+    if (code <= 77) return ['❄️', '눈'];
+    if (code <= 82) return ['🌦️', '소나기'];
+    return ['⛈️', '천둥·비'];
+  }
+  async function loadSeoulWeather() {
+    try {
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5326&longitude=126.9906&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul');
+      const d = await r.json();
+      const curT = Math.round(d.current.temperature_2m);
+      const maxT = Math.round(d.daily.temperature_2m_max[0]);
+      const minT = Math.round(d.daily.temperature_2m_min[0]);
+      const rain = Math.round(d.daily.precipitation_probability_max[0] || 0);
+      const [ico, label] = weatherMeta(d.current.weather_code);
+      document.getElementById('tb-w-ico').textContent = ico;
+      document.getElementById('tb-w-temp').textContent = `${curT}°C`;
+      document.getElementById('tb-w-desc').textContent = `서울 용산구 · ${label} (${minT}°/${maxT}°)`;
+      document.getElementById('tb-rain-text').textContent = `강수 ${rain}%`;
+      document.getElementById('tb-outfit').textContent = `🧥 ${outfitForTemp(curT, rain)}`;
+    } catch {
+      const desc = document.getElementById('tb-w-desc');
+      if (desc) desc.textContent = '서울 용산구 날씨 일시 지연';
+    }
+  }
+  loadSeoulWeather();
+  setInterval(loadSeoulWeather, 15 * 60 * 1000);
+
+  function renderTodayDailyPreview() {
+    const listEl = document.getElementById('tb-daily-list');
+    const headEl = document.getElementById('tb-daily-head');
+    if (!listEl || !headEl) return;
+    const items = getDailyItems();
+    const done = items.filter(x => x.done).length;
+    headEl.textContent = `✅ 오늘의 데일리 (${done}/${items.length})`;
+    listEl.innerHTML = items.slice(0, 4).map(it => `
+      <button class="tb-daily-item ${it.done ? 'done' : ''}" type="button" data-tb-toggle="${esc(it.id)}">
+        <span class="tb-daily-chk">${it.done ? '✓' : ''}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.text)}</span>
+      </button>
+    `).join('');
+    listEl.querySelectorAll('[data-tb-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.tbToggle;
+        const cur = localStorage.getItem('mgg-v6-daily-done-' + id) === '1';
+        localStorage.setItem('mgg-v6-daily-done-' + id, cur ? '0' : '1');
+        renderTodayDailyPreview();
+        if (typeof renderSharedCalendar === 'function') renderSharedCalendar();
+      });
+    });
+  }
+  const tbJump = document.getElementById('tb-daily-jump');
+  if (tbJump) tbJump.addEventListener('click', () => {
+    document.getElementById('shared-cal-root')?.scrollIntoView({ behavior: 'smooth' });
+  });
+  renderTodayDailyPreview();
+  setInterval(renderTodayDailyPreview, 4000);
+
+  // === Game-like Roaming Mascots (Cute Cheese Cat & Chiikawa-style Usagi) ===
+  const PET_WAYPOINTS = [
+    { x: 50, y: 27 }, // 대표실
+    { x: 26, y: 48 }, // 유튜브
+    { x: 50, y: 58 }, // 라운지
+    { x: 74, y: 48 }, // SNS·블로그
+    { x: 28, y: 79 }, // 시장조사
+    { x: 72, y: 79 }, // 커머스
+    { x: 43, y: 52 }, // 복도 중앙
+    { x: 58, y: 66 }  // 카페 앞
+  ];
+  const CAT_SVG = `<svg viewBox="0 0 48 48" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 31C8 30 6 26 8 22" stroke="#e89f54" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="24" cy="31" rx="13" ry="10.5" fill="#ffd9a8" stroke="#7a5130" stroke-width="2"/>
+    <path d="M14 21L12 10L20 16Z" fill="#ffd9a8" stroke="#7a5130" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M34 21L36 10L28 16Z" fill="#ffd9a8" stroke="#7a5130" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="24" cy="23" r="10.5" fill="#ffe5c2" stroke="#7a5130" stroke-width="2"/>
+    <path d="M21 13.5V17M24 13V17.5M27 13.5V17" stroke="#d9893d" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="19.5" cy="23" r="1.8" fill="#3a281a"/>
+    <circle cx="28.5" cy="23" r="1.8" fill="#3a281a"/>
+    <ellipse cx="16.5" cy="25.5" rx="2.1" ry="1.2" fill="#ffb3b3" opacity="0.8"/>
+    <ellipse cx="31.5" cy="25.5" rx="2.1" ry="1.2" fill="#ffb3b3" opacity="0.8"/>
+    <path d="M22.3 25.5Q24 27 25.7 25.5" stroke="#7a5130" stroke-width="1.5" stroke-linecap="round"/>
+    <ellipse cx="18" cy="40" rx="3" ry="2.2" fill="#fff4e6" stroke="#7a5130" stroke-width="1.6"/>
+    <ellipse cx="30" cy="40" rx="3" ry="2.2" fill="#fff4e6" stroke="#7a5130" stroke-width="1.6"/>
+  </svg>`;
+  const USAGI_SVG = `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g class="usagi-ears">
+      <ellipse cx="19" cy="11" rx="3.4" ry="9" transform="rotate(-10 19 11)" fill="#fff2be" stroke="#7d643d" stroke-width="2"/>
+      <ellipse cx="19" cy="11" rx="1.6" ry="5.5" transform="rotate(-10 19 11)" fill="#ffcad4"/>
+      <ellipse cx="29" cy="11" rx="3.4" ry="9" transform="rotate(10 29 11)" fill="#fff2be" stroke="#7d643d" stroke-width="2"/>
+      <ellipse cx="29" cy="11" rx="1.6" ry="5.5" transform="rotate(10 29 11)" fill="#ffcad4"/>
+    </g>
+    <ellipse cx="24" cy="33" rx="11.5" ry="9.5" fill="#fff6cf" stroke="#7d643d" stroke-width="2"/>
+    <circle cx="24" cy="24" r="10.5" fill="#fff6cf" stroke="#7d643d" stroke-width="2"/>
+    <circle cx="20" cy="23.5" r="1.7" fill="#3a2c18"/>
+    <circle cx="28" cy="23.5" r="1.7" fill="#3a2c18"/>
+    <ellipse cx="16.5" cy="26.2" rx="2.5" ry="1.4" fill="#ffadb9" opacity="0.85"/>
+    <ellipse cx="31.5" cy="26.2" rx="2.5" ry="1.4" fill="#ffadb9" opacity="0.85"/>
+    <path d="M22.2 26Q24 27.6 25.8 26" stroke="#7d643d" stroke-width="1.5" stroke-linecap="round"/>
+    <ellipse cx="19" cy="41" rx="2.8" ry="2" fill="#fffbe6" stroke="#7d643d" stroke-width="1.6"/>
+    <ellipse cx="29" cy="41" rx="2.8" ry="2" fill="#fffbe6" stroke="#7d643d" stroke-width="1.6"/>
+  </svg>`;
+
+  const PET_STATE = [
+    { id: 'cat', svg: CAT_SVG, lines: ['야옹~', '골골~', '간식 줘!', '열심히 하네!'], x: 42, y: 55 },
+    { id: 'usagi', svg: USAGI_SVG, lines: ['야하!!', '우라!', '하아~?', '이히히!'], x: 58, y: 60 }
+  ];
+  let petTimer = null;
+  function speakPet(el, lines) {
+    const b = el.querySelector('.roam-pet-bubble');
+    if (!b) return;
+    b.textContent = lines[Math.floor(Math.random() * lines.length)];
+    b.classList.add('show');
+    el.classList.remove('is-jump');
+    void el.offsetWidth;
+    el.classList.add('is-jump');
+    setTimeout(() => b.classList.remove('show'), 2200);
+  }
+  window.__mountMggPets = function () {
+    const layer = document.getElementById('mgg-pet-layer');
+    if (!layer) return;
+    layer.innerHTML = PET_STATE.map(p => `
+      <div class="roam-pet" id="pet-${p.id}" style="left:${p.x}%;top:${p.y}%;" title="${p.id === 'cat' ? '고양이' : '우사기'}">
+        <div class="roam-pet-bubble"></div>
+        <div class="roam-pet-sprite">${p.svg}</div>
+      </div>
+    `).join('');
+    PET_STATE.forEach(p => {
+      const el = document.getElementById('pet-' + p.id);
+      if (el) el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakPet(el, p.lines);
+      });
+    });
+    if (!petTimer) {
+      petTimer = setInterval(() => {
+        PET_STATE.forEach((p, idx) => {
+          const el = document.getElementById('pet-' + p.id);
+          if (!el) return;
+          const wp = PET_WAYPOINTS[Math.floor(Math.random() * PET_WAYPOINTS.length)];
+          const nextX = wp.x + (idx === 0 ? -4 : 4);
+          const nextY = wp.y + (Math.random() * 4 - 2);
+          el.classList.toggle('face-left', nextX < p.x);
+          p.x = Math.max(14, Math.min(86, nextX));
+          p.y = Math.max(24, Math.min(86, nextY));
+          el.style.left = p.x + '%';
+          el.style.top = p.y + '%';
+          if (Math.random() < 0.42) setTimeout(() => speakPet(el, p.lines), 1600);
+        });
+      }, 4200);
+    }
+  };
+  if (document.getElementById('mgg-pet-layer')) window.__mountMggPets();
+
   // Auto-start lively 5-AI office chat on load when enabled & at least one AI key is connected
   if (autoLoopOn) {
     setTimeout(async () => {
