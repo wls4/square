@@ -10,6 +10,7 @@ DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(exist_ok=True)
 STATE_FILE = DATA_DIR / "state.json"
 INBOX_FILE = DATA_DIR / "pickle_inbox.json"
+DOCK_FILE = DATA_DIR / "dock_history.json"
 KEYS_FILE = BASE_DIR / ".local_keys.json"
 ENV_FILE = BASE_DIR / ".env"
 
@@ -17,10 +18,12 @@ app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="")
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 GEMINI_URL_TPL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+OPENAI_URL = "https://api.openai.com/v1/chat/completions"
+MUSE_URL = "https://api.meta.ai/v1/chat/completions"
 
 CLAUDE_MODEL = "claude-haiku-5-5"
 GEMINI_MODEL = "gemini-flash-latest"
-MUSE_URL = "https://api.meta.ai/v1/chat/completions"
+OPENAI_MODEL = "gpt-4o-mini"
 MUSE_MODEL = os.environ.get("MUSE_MODEL", "muse-spark-1.3")
 
 
@@ -50,6 +53,7 @@ def _get_keys():
     return {
         "anthropic": (os.environ.get("ANTHROPIC_API_KEY") or saved.get("anthropic") or "").strip(),
         "gemini": (os.environ.get("GEMINI_API_KEY") or saved.get("gemini") or "").strip(),
+        "openai": (os.environ.get("OPENAI_API_KEY") or saved.get("openai") or "").strip(),
         "muse": (os.environ.get("MODEL_API_KEY") or os.environ.get("MUSE_API_KEY") or saved.get("muse") or "").strip(),
     }
 
@@ -81,6 +85,30 @@ def _write_inbox(items):
     INBOX_FILE.write_text(json.dumps(items[-200:], ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+VALID_DOCK_AGENTS = ("claude", "gemini", "gpt", "muse", "pickle")
+
+
+def _read_dock_history():
+    base = {k: [] for k in VALID_DOCK_AGENTS}
+    if not DOCK_FILE.exists():
+        return base
+    try:
+        raw = json.loads(DOCK_FILE.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            for k in VALID_DOCK_AGENTS:
+                if isinstance(raw.get(k), list):
+                    base[k] = raw[k][-100:]
+    except Exception:
+        pass
+    return base
+
+
+def _write_dock_history(threads):
+    tmp = DOCK_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(threads, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, DOCK_FILE)
+
+
 @app.get("/")
 def index():
     return send_from_directory(STATIC_DIR, "index.html")
@@ -94,9 +122,10 @@ def status():
         providers={
             "anthropic": bool(keys["anthropic"]),
             "gemini": bool(keys["gemini"]),
+            "openai": bool(keys["openai"]),
             "muse": bool(keys["muse"]),
         },
-        models={"anthropic": CLAUDE_MODEL, "gemini": GEMINI_MODEL, "muse": MUSE_MODEL},
+        models={"anthropic": CLAUDE_MODEL, "gemini": GEMINI_MODEL, "openai": OPENAI_MODEL, "muse": MUSE_MODEL},
     )
 
 
@@ -108,6 +137,8 @@ def save_keys():
         cur["anthropic"] = str(data["anthropic"]).strip()
     if "gemini" in data and str(data["gemini"]).strip():
         cur["gemini"] = str(data["gemini"]).strip()
+    if "openai" in data and str(data["openai"]).strip():
+        cur["openai"] = str(data["openai"]).strip()
     if "muse" in data and str(data["muse"]).strip():
         cur["muse"] = str(data["muse"]).strip()
     KEYS_FILE.write_text(json.dumps(cur, indent=2), encoding="utf-8")
@@ -118,6 +149,7 @@ def save_keys():
         providers={
             "anthropic": bool(keys["anthropic"]),
             "gemini": bool(keys["gemini"]),
+            "openai": bool(keys["openai"]),
             "muse": bool(keys["muse"]),
         },
     )
@@ -202,6 +234,32 @@ def ack_pickle_inbox():
     return jsonify(ok=True, item=found, pending_count=sum(1 for x in items if x.get("status") == "pending"))
 
 
+@app.get("/api/dock-history")
+def get_dock_history():
+    return jsonify(ok=True, threads=_read_dock_history())
+
+
+@app.post("/api/dock-history")
+def save_dock_history():
+    data = request.get_json(silent=True) or {}
+    threads = _read_dock_history()
+    if data.get("action") == "clear":
+        ag = str(data.get("agent", "")).strip().lower()
+        if ag in VALID_DOCK_AGENTS:
+            threads[ag] = []
+        else:
+            threads = {k: [] for k in VALID_DOCK_AGENTS}
+        _write_dock_history(threads)
+        return jsonify(ok=True, threads=threads)
+    ag = str(data.get("agent", "")).strip().lower()
+    msgs = data.get("messages")
+    if ag in VALID_DOCK_AGENTS and isinstance(msgs, list):
+        threads[ag] = msgs[-100:]
+        _write_dock_history(threads)
+        return jsonify(ok=True, threads=threads)
+    return jsonify(ok=False, error="invalid_payload"), 400
+
+
 def _call_anthropic(api_key, system_prompt, user_msg, history):
     messages = []
     for h in (history or [])[-10:]:
@@ -238,7 +296,7 @@ def _call_anthropic(api_key, system_prompt, user_msg, history):
     return "".join(b.get("text", "") for b in payload.get("content", []) if b.get("type") == "text").strip()
 
 
-def _call_gemini(api_key, system_prompt, user_msg, history):
+def _call_gemini(api_key, system_prompt, user_msg, history, research=False):
     contents = []
     for h in (history or [])[-10:]:
         role = "user" if h.get("who") == "minjin" else "model"
@@ -248,15 +306,18 @@ def _call_gemini(api_key, system_prompt, user_msg, history):
     contents.append({"role": "user", "parts": [{"text": user_msg}]})
 
     url = GEMINI_URL_TPL.format(model=GEMINI_MODEL, key=api_key)
-    resp = requests.post(
-        url,
-        json={
-            "system_instruction": {"parts": [{"text": system_prompt}]},
-            "contents": contents,
-            "generationConfig": {"temperature": 0.65, "maxOutputTokens": 900},
-        },
-        timeout=25,
-    )
+    body = {
+        "system_instruction": {"parts": [{"text": system_prompt}]},
+        "contents": contents,
+        "generationConfig": {"temperature": 0.65, "maxOutputTokens": 900},
+    }
+    if research:
+        body["tools"] = [{"google_search": {}}]
+    resp = requests.post(url, json=body, timeout=30)
+    if research and resp.status_code != 200:
+        # Fallback cleanly if grounding isn't available on this key
+        body.pop("tools", None)
+        resp = requests.post(url, json=body, timeout=25)
     if resp.status_code != 200:
         raise RuntimeError(f"Gemini {resp.status_code}: {resp.text[:160]}")
     payload = resp.json()
@@ -264,7 +325,48 @@ def _call_gemini(api_key, system_prompt, user_msg, history):
     if not cands:
         return "응답이 비어 있어요. 조금 다르게 말씀해 주시겠어요?"
     parts = (cands[0].get("content") or {}).get("parts") or []
-    return "".join(p.get("text", "") for p in parts).strip()
+    text = "".join(p.get("text", "") for p in parts).strip()
+    grounding = (cands[0].get("groundingMetadata") or {}).get("groundingChunks") or []
+    sources = []
+    for ch in grounding[:4]:
+        web = ch.get("web") or {}
+        if web.get("uri") and web.get("title"):
+            sources.append(f"- {web['title']}: {web['uri']}")
+    if sources and "http" not in text:
+        text = text + "\n\n[참고 출처]\n" + "\n".join(sources)
+    return text
+
+
+def _call_openai(api_key, system_prompt, user_msg, history):
+    messages = [{"role": "system", "content": system_prompt}]
+    for h in (history or [])[-10:]:
+        role = "user" if h.get("who") == "minjin" else "assistant"
+        txt = str(h.get("text", "")).strip()
+        if txt:
+            messages.append({"role": role, "content": txt[:900]})
+    messages.append({"role": "user", "content": user_msg})
+
+    resp = requests.post(
+        OPENAI_URL,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "content-type": "application/json",
+        },
+        json={
+            "model": OPENAI_MODEL,
+            "messages": messages,
+            "temperature": 0.65,
+            "max_tokens": 900,
+        },
+        timeout=25,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"OpenAI {resp.status_code}: {resp.text[:160]}")
+    payload = resp.json()
+    choices = payload.get("choices") or []
+    if not choices:
+        return "응답이 비어 있어요. 조금 다르게 말씀해 주시겠어요?"
+    return str((choices[0].get("message") or {}).get("content", "")).strip()
 
 
 def _call_muse(api_key, system_prompt, user_msg, history):
@@ -278,16 +380,14 @@ def _call_muse(api_key, system_prompt, user_msg, history):
     resp = requests.post(
         MUSE_URL,
         headers={"Authorization": f"Bearer {api_key}", "content-type": "application/json"},
-        json={"model": MUSE_MODEL, "messages": messages, "max_tokens": 900, "temperature": 0.65},
+        json={"model": MUSE_MODEL, "messages": messages, "temperature": 0.65, "max_tokens": 900},
         timeout=25,
     )
     if resp.status_code != 200:
         raise RuntimeError(f"Muse {resp.status_code}: {resp.text[:160]}")
     payload = resp.json()
     choices = payload.get("choices") or []
-    if not choices:
-        return "응답이 비어 있어요. 조금 다르게 말씀해 주시겠어요?"
-    return str((choices[0].get("message") or {}).get("content", "")).strip()
+    return str((choices[0].get("message") or {}).get("content", "")).strip() if choices else ""
 
 
 def _parse_json_reply(raw_text):
@@ -323,8 +423,9 @@ def chat():
         return jsonify(ok=False, error="empty_message"), 400
 
     preferred = str(data.get("provider", "auto")).lower()
-    staff_id = str(data.get("staffId", "")).lower()
-    if (preferred == "muse" or staff_id == "muse") and keys["muse"]:
+    if preferred == "openai" and keys["openai"]:
+        provider = "openai"
+    elif preferred == "muse" and keys["muse"]:
         provider = "muse"
     elif preferred == "gemini" and keys["gemini"]:
         provider = "gemini"
@@ -334,27 +435,31 @@ def chat():
         provider = "anthropic"
     elif keys["gemini"]:
         provider = "gemini"
-    elif keys["muse"]:
-        provider = "muse"
+    elif keys["openai"]:
+        provider = "openai"
     else:
         return jsonify(
             ok=False,
             error="missing_key",
-            message="우측 상단 [AI 설정]에서 Claude, Gemini 또는 Muse API 키를 한 번만 저장해 주세요!",
+            message="우측 상단 [AI 설정]에서 Claude · Gemini · OpenAI API 키를 한 번만 저장해 주세요!",
         ), 503
 
     room_name = str(data.get("roomName", "mgg")).strip()[:80]
-    staff_name = str(data.get("staffName", {"anthropic": "Claude", "gemini": "Gemini", "muse": "말랑이"}.get(provider, "AI"))).strip()[:40]
+    staff_name = str(data.get("staffName", "Claude" if provider == "anthropic" else "Gemini")).strip()[:40]
     staff_role = str(data.get("staffRole", "팀원")).strip()[:60]
     context_text = str(data.get("context", "")).strip()[:3000]
     history = data.get("history") or []
+    research = bool(data.get("research"))
+    if research and keys["gemini"]:
+        provider = "gemini"
 
     system_prompt = (
         f"너는 'mgg' 회사의 {room_name} 소속 직원 '{staff_name} ({staff_role})'야.\n"
         "사장님은 소민진 대표님이고, 지시하면 설명만 하지 말고 **바로 쓸 수 있는 결과물**을 가져다드리는 유능한 AI 직원이야.\n"
         "말투: 밝고 똑부러지는 한국어 존댓말. 군더더기 없이 핵심부터!\n"
-        "규칙:\n"
-        "1. 원고·대본·문구·태그·아이디어·정리 요청이면 바로 복붙해 쓸 수 있는 초안을 작성해.\n"
+        + ("지금은 실시간 웹 리서치 모드야. 최신 사실과 핵심 숫자를 우선 정리하고, 출처 URL이 있으면 붙여 줘.\n" if research else "")
+        + "규칙:\n"
+        "1. 원고·대본·문구·태그·아이디어·정리·리서치 요청이면 바로 복붙해 쓸 수 있는 결과물을 작성해.\n"
         "2. 진행 상황 질문이면 아래 실시간 데이터를 정확히 인용해.\n"
         "3. 반드시 아래 JSON 형식으로만 답해 (앞뒤 설명 금지):\n"
         '{"reply": "대표님께 보낼 답변 및 실제 결과물", "progress_delta": 0, "new_task": ""}\n'
@@ -366,18 +471,21 @@ def chat():
     try:
         if provider == "anthropic":
             raw = _call_anthropic(keys["anthropic"], system_prompt, user_msg, history)
+        elif provider == "openai":
+            raw = _call_openai(keys["openai"], system_prompt, user_msg, history)
         elif provider == "muse":
             raw = _call_muse(keys["muse"], system_prompt, user_msg, history)
         else:
-            raw = _call_gemini(keys["gemini"], system_prompt, user_msg, history)
+            raw = _call_gemini(keys["gemini"], system_prompt, user_msg, history, research=research)
     except Exception as exc:
         return jsonify(ok=False, error="api_error", message=str(exc)[:180]), 502
 
     parsed = _parse_json_reply(raw)
+    model_used = {"anthropic": CLAUDE_MODEL, "gemini": GEMINI_MODEL, "openai": OPENAI_MODEL, "muse": MUSE_MODEL}.get(provider, CLAUDE_MODEL)
     return jsonify(
         ok=True,
         provider=provider,
-        model={"anthropic": CLAUDE_MODEL, "gemini": GEMINI_MODEL, "muse": MUSE_MODEL}.get(provider, ""),
+        model=model_used,
         staffName=staff_name,
         reply=parsed["reply"],
         progress_delta=parsed["progress_delta"],
