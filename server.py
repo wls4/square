@@ -23,7 +23,8 @@ OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 MUSE_URL = "https://api.meta.ai/v1/chat/completions"
 
 CLAUDE_MODEL = "claude-haiku-5-5"
-GEMINI_MODEL = "gemini-flash-latest"
+GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]
 OPENAI_MODEL = "gpt-4o-mini"
 MUSE_MODEL = os.environ.get("MUSE_MODEL", "muse-spark-1.3")
 
@@ -433,21 +434,35 @@ def roundtable_chat():
             "2. 이름 접두사('닷츠:') 붙이지 말고 순수 한국어 대사만 출력해."
         )
         user_prompt = f"[회의 주제]\n{topic}\n\n[직전 대화]\n{prior_text}\n\n이제 {m['name']} 차례예요."
-        try:
-            if provider == "anthropic":
-                raw = _call_anthropic(keys["anthropic"], sys_prompt, user_prompt, [])
-            elif provider == "openai":
-                raw = _call_openai(keys["openai"], sys_prompt, user_prompt, [])
-            elif provider == "muse":
-                raw = _call_muse(keys["muse"], sys_prompt, user_prompt, [])
-            else:
-                raw = _call_gemini(keys["gemini"], sys_prompt, user_prompt, [], research=(m["id"] == "gemini"))
+        def _invoke(pv):
+            if pv == "anthropic" and keys.get("anthropic"):
+                return _call_anthropic(keys["anthropic"], sys_prompt, user_prompt, [])
+            if pv == "openai" and keys.get("openai"):
+                return _call_openai(keys["openai"], sys_prompt, user_prompt, [])
+            if pv == "muse" and keys.get("muse"):
+                return _call_muse(keys["muse"], sys_prompt, user_prompt, [])
+            if pv == "gemini" and keys.get("gemini"):
+                return _call_gemini(keys["gemini"], sys_prompt, user_prompt, [], research=False)
+            raise RuntimeError(f"no_key:{pv}")
+
+        raw = None
+        last_exc = None
+        order = [provider] + [p for p in ("openai", "anthropic", "gemini") if p != provider and keys.get(p)]
+        for pv in order:
+            try:
+                raw = _invoke(pv)
+                provider = pv
+                break
+            except Exception as exc:
+                last_exc = exc
+                continue
+        if raw is not None:
             text = raw.strip().strip('"')
             for prefix in (f"{m['name']}:", f"- {m['name']}:", f"{m['ico']} {m['name']}:"):
                 if text.startswith(prefix):
                     text = text[len(prefix):].strip()
-        except Exception as exc:
-            text = f"(잠시 응답 지연됐어요: {str(exc)[:60]})"
+        else:
+            text = f"(잠시 응답 지연됐어요: {str(last_exc)[:60]})"
 
         entry = {
             "id": f"rt-{base_ts}-{m['id']}",
@@ -524,21 +539,32 @@ def _call_gemini(api_key, system_prompt, user_msg, history, research=False):
             contents.append({"role": role, "parts": [{"text": txt[:900]}]})
     contents.append({"role": "user", "parts": [{"text": user_msg}]})
 
-    url = GEMINI_URL_TPL.format(model=GEMINI_MODEL, key=api_key)
-    body = {
+    base_body = {
         "system_instruction": {"parts": [{"text": system_prompt}]},
         "contents": contents,
         "generationConfig": {"temperature": 0.65, "maxOutputTokens": 900},
     }
-    if research:
-        body["tools"] = [{"google_search": {}}]
-    resp = requests.post(url, json=body, timeout=30)
-    if research and resp.status_code != 200:
-        # Fallback cleanly if grounding isn't available on this key
-        body.pop("tools", None)
-        resp = requests.post(url, json=body, timeout=25)
-    if resp.status_code != 200:
-        raise RuntimeError(f"Gemini {resp.status_code}: {resp.text[:160]}")
+    last_err = None
+    resp = None
+    for model_name in GEMINI_FALLBACK_MODELS:
+        url = GEMINI_URL_TPL.format(model=model_name, key=api_key)
+        body = dict(base_body)
+        if research:
+            body["tools"] = [{"google_search": {}}]
+        try:
+            resp = requests.post(url, json=body, timeout=18)
+            if research and resp.status_code != 200:
+                body.pop("tools", None)
+                resp = requests.post(url, json=body, timeout=16)
+            if resp.status_code == 200:
+                break
+            last_err = f"Gemini {model_name} {resp.status_code}: {resp.text[:120]}"
+        except Exception as exc:
+            last_err = f"Gemini {model_name}: {str(exc)[:120]}"
+            resp = None
+            continue
+    if resp is None or resp.status_code != 200:
+        raise RuntimeError(last_err or "Gemini unavailable")
     payload = resp.json()
     cands = payload.get("candidates") or []
     if not cands:
