@@ -1520,7 +1520,7 @@
       <label for="key-gemini">Gemini API Key (GEMINI_API_KEY)</label>
       <input id="key-gemini" type="password" placeholder="AIza...">
     </div>
-    <div class="field-group">
+    <div class="modal-field">
       <label for="key-openai">OpenAI GPT API Key (OPENAI_API_KEY)</label>
       <input id="key-openai" type="password" placeholder="sk-proj-...">
     </div>
@@ -3416,7 +3416,7 @@
 
   /* Left Pastel Channel Rail */
   .mgg-rail {
-    width: 168px; flex-shrink: 0;
+    width: 180px; flex-shrink: 0;
     background: linear-gradient(180deg, #f6f3eb 0%, #f1f6ee 52%, #f4f1f8 100%);
     border-right: 1px solid #e9e5da;
     display: flex; flex-direction: column; padding: 14px 10px;
@@ -3461,6 +3461,16 @@
   .mgg-ch-dot-on {
     width: 7px; height: 7px; border-radius: 999px; margin-left: auto; flex-shrink: 0;
   }
+  .mgg-link-row {
+    width: 100%; text-decoration: none; color: #4c4840;
+    border-radius: 9px; padding: 6px 9px; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; gap: 7px;
+    transition: background .12s, color .12s;
+  }
+  .mgg-link-row:hover { background: rgba(255,255,255,.78); color: #1f1d1a; }
+  .mgg-link-ico { font-size: 13px; width: 16px; text-align: center; flex-shrink: 0; }
+  .mgg-link-ext { margin-left: auto; font-size: 10px; color: #a7a194; }
+  .mgg-rail-divider { height: 1px; background: #e7e2d5; margin: 2px 4px; }
   .mgg-rail-foot {
     margin-top: auto; padding-top: 10px; border-top: 1px solid #e7e2d5;
     display: flex; flex-direction: column; gap: 5px;
@@ -3623,6 +3633,43 @@
     <div class="mgg-rail-sec">
       <div class="mgg-rail-label">AI 팀원 (DM)</div>
       <div id="mgg-rail-dm"></div>
+    </div>
+
+    <div class="mgg-rail-divider"></div>
+
+    <div class="mgg-rail-sec">
+      <div class="mgg-rail-label">AI · 브라우저</div>
+      <a class="mgg-link-row" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
+        <span class="mgg-link-ico">🟠</span><span>Claude</span><span class="mgg-link-ext">↗</span>
+      </a>
+      <a class="mgg-link-row" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">
+        <span class="mgg-link-ico">🔵</span><span>Gemini</span><span class="mgg-link-ext">↗</span>
+      </a>
+      <a class="mgg-link-row" href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">
+        <span class="mgg-link-ico">🟣</span><span>ChatGPT</span><span class="mgg-link-ext">↗</span>
+      </a>
+      <a class="mgg-link-row" href="https://aside.com" target="_blank" rel="noopener noreferrer">
+        <span class="mgg-link-ico">🌐</span><span>Aside 브라우저</span><span class="mgg-link-ext">↗</span>
+      </a>
+    </div>
+
+    <div class="mgg-rail-sec">
+      <div class="mgg-rail-label">SNS 채널</div>
+      <a class="mgg-link-row" href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer">
+        <span class="mgg-link-ico">▶️</span><span>유튜브</span><span class="mgg-link-ext">↗</span>
+      </a>
+      <a class="mgg-link-row" href="https://section.blog.naver.com" target="_blank" rel="noopener noreferrer">
+        <span class="mgg-link-ico">✍️</span><span>블로그</span><span class="mgg-link-ext">↗</span>
+      </a>
+      <a class="mgg-link-row" href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">
+        <span class="mgg-link-ico">📸</span><span>인스타</span><span class="mgg-link-ext">↗</span>
+      </a>
+      <a class="mgg-link-row" href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer">
+        <span class="mgg-link-ico">🎵</span><span>틱톡</span><span class="mgg-link-ext">↗</span>
+      </a>
+      <a class="mgg-link-row" href="https://www.threads.net" target="_blank" rel="noopener noreferrer">
+        <span class="mgg-link-ico">🧵</span><span>쓰레드</span><span class="mgg-link-ext">↗</span>
+      </a>
     </div>
 
     <div class="mgg-rail-foot">
@@ -3848,7 +3895,7 @@
       : esc(c.title);
     hdrSub.textContent = c.sub;
     rtBar.classList.toggle('show', activeCh === 'roundtable');
-    rtAutoBtn.textContent = autoLoopOn ? '⏹ 멈추기' : '▶ 자율 대화';
+    rtAutoBtn.textContent = autoLoopOn ? '⏹ 멈추기' : '▶ 자율 회의·업무';
     rtAutoBtn.className = 'mgg-rt-btn ' + (autoLoopOn ? 'mgg-rt-stop' : 'mgg-rt-start');
     sendEl.textContent = activeCh === 'pickle' ? '업무 전달' : '보내기';
     inputEl.placeholder = activeCh === 'roundtable'
@@ -3926,7 +3973,7 @@
     try {
       const r = await fetch('/api/roundtable', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: topic || '', continue_mode: !!continueMode, round_num: autoRoundCount })
+        body: JSON.stringify({ message: topic || '방금 나온 논의를 바탕으로 각자 담당 역할의 실제 결과물(카피 초안·기획 구조·트렌드 키워드·촬영/발행안·실행 체크리스트)을 바로 작성해서 이어 받아줘!', continue_mode: !!continueMode, round_num: autoRoundCount })
       });
       const d = await r.json();
       if (typing.parentNode) typing.parentNode.removeChild(typing);
@@ -3942,7 +3989,7 @@
           if (activeCh === 'roundtable') renderBody();
           await new Promise(res => setTimeout(res, 260));
         }
-        rtStatus.textContent = `${autoRoundCount}라운드 완료`;
+        rtStatus.textContent = `업무·회의 ${autoRoundCount}라운드 완료`;
       } else {
         stopAutoLoop();
         const latest = loadMsgs('roundtable');
