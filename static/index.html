@@ -3520,17 +3520,25 @@
   }
   .mgg-time { font-size: 11px; color: #9c968b; font-weight: 500; }
   .mgg-text {
-    font-size: 14px; line-height: 1.68; color: #2b2926;
+    font-size: 14px; line-height: 1.68; color: #262420;
     white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
     letter-spacing: -.008em;
+    display: inline-block; max-width: 100%;
+    padding: 12px 16px; border-radius: 4px 16px 16px 16px;
+    border: 1.5px solid #ece9e0; background: #faf9f5;
+    box-shadow: 0 2px 6px rgba(45,42,35,.035);
   }
   .mgg-mention {
-    display: inline; padding: 1px 5px; border-radius: 5px;
-    background: #eaf4fe; color: #1d6bb8; font-weight: 700;
+    display: inline; padding: 1px 6px; border-radius: 6px;
+    background: rgba(255,255,255,.78); color: #1d6bb8; font-weight: 700;
+    border: 1px solid rgba(29,107,184,.16);
   }
+  .mgg-row.me { flex-direction: row-reverse; }
+  .mgg-row.me .mgg-col { display: flex; flex-direction: column; align-items: flex-end; }
+  .mgg-row.me .mgg-meta { justify-content: flex-end; }
   .mgg-row.me .mgg-text {
-    background: #f3f7ff; border-radius: 12px; padding: 9px 13px;
-    display: inline-block; max-width: 100%; border: 1px solid #e3ecfc;
+    background: #e9f2ff; border-color: #c8defc; color: #1a2d4d;
+    border-radius: 16px 4px 16px 16px;
   }
 
   .mgg-empty {
@@ -3638,13 +3646,13 @@
 <script>
 (() => {
   const MEMBERS = {
-    duet:   { img: '/ava-duet.png',   name: '듀엣',       role: '아이디어·카피', chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2' },
-    dots:   { img: '/ava-dots.png',   name: '닷츠',       role: '기획·구조',     chipBg: '#f2ecff', chipTx: '#6b47a8', ring: '#dfd3fb' },
-    gemini: { img: '/ava-gemini.png', name: '제미나이',   role: '트렌드·리서치', chipBg: '#e8f3ff', chipTx: '#2a6bb0', ring: '#cbe4fc' },
-    muse:   { img: '/ava-muse.png',   name: '뮤즈',       role: '영상·커머스',   chipBg: '#e6f8f1', chipTx: '#23785a', ring: '#c6eedf' },
-    pickle: { img: '/ava-pickle.png', name: '피클',       role: '실행·배포',     chipBg: '#eef8e6', chipTx: '#3c7a26', ring: '#d1ebc0' },
-    claude: { img: '/ava-duet.png',   name: 'Claude',     role: '기획·원고',     chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2' },
-    gpt:    { img: '/ava-dots.png',   name: 'GPT',        role: '전략·아이디어', chipBg: '#f2ecff', chipTx: '#6b47a8', ring: '#dfd3fb' },
+    duet:   { img: '/ava-duet.png',   name: '듀엣',       role: '아이디어·카피', chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2', bubBg: '#fff5ef', bubBd: '#fbd6c1' },
+    dots:   { img: '/ava-dots.png',   name: '닷츠',       role: '기획·구조',     chipBg: '#f2ecff', chipTx: '#6b47a8', ring: '#dfd3fb', bubBg: '#f6f2ff', bubBd: '#e0d5fa' },
+    gemini: { img: '/ava-gemini.png', name: '제미나이',   role: '트렌드·리서치', chipBg: '#e8f3ff', chipTx: '#2a6bb0', ring: '#cbe4fc', bubBg: '#eff7ff', bubBd: '#cde3fc' },
+    muse:   { img: '/ava-muse.png',   name: '뮤즈',       role: '영상·커머스',   chipBg: '#e6f8f1', chipTx: '#23785a', ring: '#c6eedf', bubBg: '#eefaf5', bubBd: '#c8ecde' },
+    pickle: { img: '/ava-pickle.png', name: '피클',       role: '실행·배포',     chipBg: '#eef8e6', chipTx: '#3c7a26', ring: '#d1ebc0', bubBg: '#f2faec', bubBd: '#d2ebc2' },
+    claude: { img: '/ava-duet.png',   name: 'Claude',     role: '기획·원고',     chipBg: '#ffefe6', chipTx: '#b4532b', ring: '#ffd7c2', bubBg: '#fff5ef', bubBd: '#fbd6c1' },
+    gpt:    { img: '/ava-dots.png',   name: 'GPT',        role: '전략·아이디어', chipBg: '#f2ecff', chipTx: '#6b47a8', ring: '#dfd3fb', bubBg: '#f6f2ff', bubBd: '#e0d5fa' },
     me:     { img: '',                       name: '민진 대표님', role: '대표',          chipBg: '#eaf2ff', chipTx: '#2d5fb3', ring: '#d5e4ff' }
   };
 
@@ -3870,7 +3878,7 @@
               ${!isMe ? `<span class="mgg-role-tag" style="background:${mem.chipBg};color:${mem.chipTx};">${esc(mem.role)}</span>` : ''}
               <span class="mgg-time">${korTime(m.ts)}</span>
             </div>
-            <div class="mgg-text">${isMe ? esc(m.text) : formatMentions(m.text)}</div>
+            <div class="mgg-text" style="${isMe ? '' : `background:${mem.bubBg || '#faf9f5'};border-color:${mem.bubBd || '#ece9e0'};`}">${isMe ? esc(m.text) : formatMentions(m.text)}</div>
           </div>
         </div>
       `;
