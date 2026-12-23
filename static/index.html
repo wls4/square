@@ -3565,6 +3565,9 @@
     renderQuickGrid();
     renderDetail();
     renderSharedCalendar();
+    window.__mggGetDailyItems = getDailyItems;
+    window.__mggRenderSharedCal = renderSharedCalendar;
+    window.__mggKstToday = KST_TODAY;
     if (scrollToDetail && window.innerWidth < 900 && view !== 'yt') {
       document.getElementById('detail-root').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -4555,6 +4558,9 @@
   setOpen(shouldOpen);
   setInterval(syncPickleReplies, 20000);
   // === Live Korea Clock, Seoul Weather, Outfit Recommendation & Daily Preview ===
+  function localEsc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
   function updateLiveClock() {
     const now = new Date();
     const dateFmt = new Intl.DateTimeFormat('ko-KR', {
@@ -4568,7 +4574,7 @@
     const wEl = document.getElementById('tb-week-badge');
     if (dEl) dEl.textContent = dateFmt.format(now);
     if (tEl) tEl.textContent = timeFmt.format(now);
-    if (wEl) wEl.textContent = KST_TODAY.weekLabel;
+    if (wEl && window.__mggKstToday) wEl.textContent = window.__mggKstToday.weekLabel;
   }
   updateLiveClock();
   setInterval(updateLiveClock, 1000);
@@ -4621,14 +4627,14 @@
   function renderTodayDailyPreview() {
     const listEl = document.getElementById('tb-daily-list');
     const headEl = document.getElementById('tb-daily-head');
-    if (!listEl || !headEl) return;
-    const items = getDailyItems();
+    if (!listEl || !headEl || typeof window.__mggGetDailyItems !== 'function') return;
+    const items = window.__mggGetDailyItems();
     const done = items.filter(x => x.done).length;
     headEl.textContent = `✅ 오늘의 데일리 (${done}/${items.length})`;
     listEl.innerHTML = items.slice(0, 4).map(it => `
-      <button class="tb-daily-item ${it.done ? 'done' : ''}" type="button" data-tb-toggle="${esc(it.id)}">
+      <button class="tb-daily-item ${it.done ? 'done' : ''}" type="button" data-tb-toggle="${localEsc(it.id)}">
         <span class="tb-daily-chk">${it.done ? '✓' : ''}</span>
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.text)}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${localEsc(it.text)}</span>
       </button>
     `).join('');
     listEl.querySelectorAll('[data-tb-toggle]').forEach(btn => {
@@ -4637,7 +4643,7 @@
         const cur = localStorage.getItem('mgg-v6-daily-done-' + id) === '1';
         localStorage.setItem('mgg-v6-daily-done-' + id, cur ? '0' : '1');
         renderTodayDailyPreview();
-        if (typeof renderSharedCalendar === 'function') renderSharedCalendar();
+        if (typeof window.__mggRenderSharedCal === 'function') window.__mggRenderSharedCal();
       });
     });
   }
