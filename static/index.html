@@ -1611,8 +1611,8 @@
   }
   .roam-pet {
     position: absolute;
-    width: 44px;
-    height: 44px;
+    width: 58px;
+    height: 58px;
     transform: translate(-50%, -82%);
     transition: left 3.6s cubic-bezier(0.35, 0.05, 0.35, 0.95), top 3.6s cubic-bezier(0.35, 0.05, 0.35, 0.95);
     pointer-events: auto;
@@ -1620,35 +1620,109 @@
     user-select: none;
   }
   .roam-pet-sprite {
-    width: 44px;
-    height: 44px;
+    width: 58px;
+    height: 58px;
     display: flex;
     align-items: center;
     justify-content: center;
-    filter: drop-shadow(0 4px 5px rgba(40, 30, 20, 0.22));
+    filter: drop-shadow(0 5px 6px rgba(40, 30, 20, 0.25));
     animation: petWalkHop 0.65s ease-in-out infinite;
   }
-  .roam-pet.face-left .roam-pet-sprite svg { transform: scaleX(-1); }
+  .roam-pet-sprite img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+  }
+  .roam-pet.face-left .roam-pet-sprite img { transform: scaleX(-1); }
   .roam-pet.is-jump .roam-pet-sprite { animation: petJump 0.45s ease-out 1; }
   .roam-pet-bubble {
     position: absolute;
     left: 50%;
-    bottom: 42px;
+    bottom: 54px;
     transform: translateX(-50%) scale(0.85);
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(40, 32, 24, 0.12);
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid rgba(40, 32, 24, 0.14);
     border-radius: 999px;
-    padding: 2px 7px;
-    font-size: 10px;
+    padding: 3px 8px;
+    font-size: 10.5px;
     font-weight: 800;
     color: #3a3026;
     white-space: nowrap;
-    box-shadow: 0 3px 10px rgba(40, 32, 24, 0.12);
+    box-shadow: 0 3px 10px rgba(40, 32, 24, 0.14);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
   .roam-pet-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  /* === Living Walking AI Staff Avatars (Gather-Town Style) === */
+  .roam-staff {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    transform: translate(-50%, -68%);
+    transition: left 4.2s cubic-bezier(0.32, 0.08, 0.32, 0.96), top 4.2s cubic-bezier(0.32, 0.08, 0.32, 0.96);
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 6;
+  }
+  .roam-staff-ava {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2.2px solid #fff;
+    background: #fff;
+    box-shadow: 0 3px 9px rgba(40, 30, 20, 0.22);
+    animation: staffBob 1.1s ease-in-out infinite;
+    position: relative;
+  }
+  .roam-staff-ava img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .roam-staff-tag {
+    position: absolute;
+    left: 50%;
+    top: 31px;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(40, 32, 24, 0.1);
+    border-radius: 999px;
+    padding: 0 5px;
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #3a3026;
+    white-space: nowrap;
+    line-height: 1.35;
+  }
+  .roam-staff-bubble {
+    position: absolute;
+    left: 50%;
+    bottom: 37px;
+    transform: translateX(-50%) scale(0.85);
+    background: rgba(255, 255, 255, 0.97);
+    border: 1.5px solid #e6dfd4;
+    border-radius: 12px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #2f261d;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(40, 32, 24, 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .roam-staff-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  @keyframes staffBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
   @keyframes petWalkHop {
     0%, 100% { transform: translateY(0px) rotate(-2deg); }
     50% { transform: translateY(-4px) rotate(2deg); }
@@ -4654,74 +4728,96 @@
   renderTodayDailyPreview();
   setInterval(renderTodayDailyPreview, 4000);
 
-  // === Game-like Roaming Mascots (Cute Cheese Cat & Chiikawa-style Usagi) ===
+  // === Game-like Roaming 3D Clay Mascots (Gray Cat Sundae & Usagi) + Living Walking AI Staff ===
   const PET_WAYPOINTS = [
-    { x: 50, y: 27 }, // 대표실
-    { x: 26, y: 48 }, // 유튜브
-    { x: 50, y: 58 }, // 라운지
-    { x: 74, y: 48 }, // SNS·블로그
-    { x: 28, y: 79 }, // 시장조사
-    { x: 72, y: 79 }, // 커머스
-    { x: 43, y: 52 }, // 복도 중앙
+    { x: 50, y: 29 }, // 대표실
+    { x: 26, y: 49 }, // 유튜브
+    { x: 50, y: 59 }, // 라운지
+    { x: 74, y: 49 }, // SNS·블로그
+    { x: 28, y: 78 }, // 시장조사
+    { x: 72, y: 78 }, // 커머스
+    { x: 43, y: 53 }, // 복도 중앙
     { x: 58, y: 66 }  // 카페 앞
   ];
-  const CAT_SVG = `<svg viewBox="0 0 48 48" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M12 31C8 30 6 26 8 22" stroke="#e89f54" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="24" cy="31" rx="13" ry="10.5" fill="#ffd9a8" stroke="#7a5130" stroke-width="2"/>
-    <path d="M14 21L12 10L20 16Z" fill="#ffd9a8" stroke="#7a5130" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M34 21L36 10L28 16Z" fill="#ffd9a8" stroke="#7a5130" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="24" cy="23" r="10.5" fill="#ffe5c2" stroke="#7a5130" stroke-width="2"/>
-    <path d="M21 13.5V17M24 13V17.5M27 13.5V17" stroke="#d9893d" stroke-width="1.8" stroke-linecap="round"/>
-    <circle cx="19.5" cy="23" r="1.8" fill="#3a281a"/>
-    <circle cx="28.5" cy="23" r="1.8" fill="#3a281a"/>
-    <ellipse cx="16.5" cy="25.5" rx="2.1" ry="1.2" fill="#ffb3b3" opacity="0.8"/>
-    <ellipse cx="31.5" cy="25.5" rx="2.1" ry="1.2" fill="#ffb3b3" opacity="0.8"/>
-    <path d="M22.3 25.5Q24 27 25.7 25.5" stroke="#7a5130" stroke-width="1.5" stroke-linecap="round"/>
-    <ellipse cx="18" cy="40" rx="3" ry="2.2" fill="#fff4e6" stroke="#7a5130" stroke-width="1.6"/>
-    <ellipse cx="30" cy="40" rx="3" ry="2.2" fill="#fff4e6" stroke="#7a5130" stroke-width="1.6"/>
-  </svg>`;
-  const USAGI_SVG = `<svg viewBox="0 0 48 48" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g class="usagi-ears">
-      <ellipse cx="19" cy="11" rx="3.4" ry="9" transform="rotate(-10 19 11)" fill="#fff2be" stroke="#7d643d" stroke-width="2"/>
-      <ellipse cx="19" cy="11" rx="1.6" ry="5.5" transform="rotate(-10 19 11)" fill="#ffcad4"/>
-      <ellipse cx="29" cy="11" rx="3.4" ry="9" transform="rotate(10 29 11)" fill="#fff2be" stroke="#7d643d" stroke-width="2"/>
-      <ellipse cx="29" cy="11" rx="1.6" ry="5.5" transform="rotate(10 29 11)" fill="#ffcad4"/>
-    </g>
-    <ellipse cx="24" cy="33" rx="11.5" ry="9.5" fill="#fff6cf" stroke="#7d643d" stroke-width="2"/>
-    <circle cx="24" cy="24" r="10.5" fill="#fff6cf" stroke="#7d643d" stroke-width="2"/>
-    <circle cx="20" cy="23.5" r="1.7" fill="#3a2c18"/>
-    <circle cx="28" cy="23.5" r="1.7" fill="#3a2c18"/>
-    <ellipse cx="16.5" cy="26.2" rx="2.5" ry="1.4" fill="#ffadb9" opacity="0.85"/>
-    <ellipse cx="31.5" cy="26.2" rx="2.5" ry="1.4" fill="#ffadb9" opacity="0.85"/>
-    <path d="M22.2 26Q24 27.6 25.8 26" stroke="#7d643d" stroke-width="1.5" stroke-linecap="round"/>
-    <ellipse cx="19" cy="41" rx="2.8" ry="2" fill="#fffbe6" stroke="#7d643d" stroke-width="1.6"/>
-    <ellipse cx="29" cy="41" rx="2.8" ry="2" fill="#fffbe6" stroke="#7d643d" stroke-width="1.6"/>
-  </svg>`;
 
   const PET_STATE = [
-    { id: 'cat', svg: CAT_SVG, lines: ['야옹~', '골골~', '간식 줘!', '열심히 하네!'], x: 42, y: 55 },
-    { id: 'usagi', svg: USAGI_SVG, lines: ['야하!!', '우라!', '하아~?', '이히히!'], x: 58, y: 60 }
+    {
+      id: 'sundae',
+      name: '순대',
+      img: '/pet-sundae.png',
+      lines: ['순대 왔어~', '야옹~', '골골골', '간식 줘!', '대표님 화이팅!'],
+      x: 40, y: 56
+    },
+    {
+      id: 'usagi',
+      name: '우사기',
+      img: '/pet-usagi.png',
+      lines: ['야하!!', '우라!', '하아~?', '이히히!', '푸르르~'],
+      x: 60, y: 58
+    }
   ];
+
+  const STAFF_STATE = [
+    {
+      id: 'duet', name: '듀엣', img: '/ava-duet.png', color: '#e8925c',
+      lines: ['쇼츠 훅 다듬는 중!', '닷츠, 검토해줘~', '카피 초안 OK!', '순대 너무 귀엽다'],
+      x: 34, y: 44
+    },
+    {
+      id: 'dots', name: '닷츠', img: '/ava-dots.png', color: '#9c83d8',
+      lines: ['구조 체크 완료!', '제미나이, 수치 어때?', '엣시 제목 정리 중', '피클, 반영해줘!'],
+      x: 66, y: 44
+    },
+    {
+      id: 'gemini', name: '제미나이', img: '/ava-gemini.png', color: '#6fa4dc',
+      lines: ['트렌드 급상승 중!', '검색량 뽑았어~', '우사기 또 왔네!', '시장조사 공유!'],
+      x: 30, y: 72
+    },
+    {
+      id: 'muse', name: '뮤즈', img: '/ava-muse.png', color: '#5eb89b',
+      lines: ['컷 편집 90%!', '썸네일 배색 OK', '커머스 페이지 체크', '아바라 마실 사람?'],
+      x: 68, y: 73
+    },
+    {
+      id: 'pickle', name: '피클', img: '/ava-pickle.png', color: '#78b048',
+      lines: ['대표님 일정 체크!', '배포 준비 끝~', '오늘 할 일 정리 중', '순대야 이리와~'],
+      x: 50, y: 31
+    }
+  ];
+
   let petTimer = null;
-  function speakPet(el, lines) {
-    const b = el.querySelector('.roam-pet-bubble');
+  let staffTimer = null;
+  function speakBubble(el, cls, lines) {
+    const b = el.querySelector(cls);
     if (!b) return;
     b.textContent = lines[Math.floor(Math.random() * lines.length)];
     b.classList.add('show');
+    setTimeout(() => b.classList.remove('show'), 2600);
+  }
+  function speakPet(el, lines) {
+    speakBubble(el, '.roam-pet-bubble', lines);
     el.classList.remove('is-jump');
     void el.offsetWidth;
     el.classList.add('is-jump');
-    setTimeout(() => b.classList.remove('show'), 2200);
   }
   window.__mountMggPets = function () {
     const layer = document.getElementById('mgg-pet-layer');
     if (!layer) return;
-    layer.innerHTML = PET_STATE.map(p => `
-      <div class="roam-pet" id="pet-${p.id}" style="left:${p.x}%;top:${p.y}%;" title="${p.id === 'cat' ? '고양이' : '우사기'}">
+    const petsHtml = PET_STATE.map(p => `
+      <div class="roam-pet" id="pet-${p.id}" style="left:${p.x}%;top:${p.y}%;" title="${p.name}">
         <div class="roam-pet-bubble"></div>
-        <div class="roam-pet-sprite">${p.svg}</div>
+        <div class="roam-pet-sprite"><img src="${p.img}" alt="${p.name}"></div>
       </div>
     `).join('');
+    const staffHtml = STAFF_STATE.map(s => `
+      <div class="roam-staff" id="staff-${s.id}" style="left:${s.x}%;top:${s.y}%;" title="${s.name}">
+        <div class="roam-staff-bubble" style="border-color:${s.color}55;"></div>
+        <div class="roam-staff-ava" style="border-color:${s.color};"><img src="${s.img}" alt="${s.name}"></div>
+        <div class="roam-staff-tag">${s.name}</div>
+      </div>
+    `).join('');
+    layer.innerHTML = staffHtml + petsHtml;
+
     PET_STATE.forEach(p => {
       const el = document.getElementById('pet-' + p.id);
       if (el) el.addEventListener('click', (e) => {
@@ -4729,22 +4825,61 @@
         speakPet(el, p.lines);
       });
     });
+    STAFF_STATE.forEach(s => {
+      const el = document.getElementById('staff-' + s.id);
+      if (el) el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakBubble(el, '.roam-staff-bubble', s.lines);
+      });
+    });
+
+    // Immediate lively greeting so it never looks static on first view!
+    setTimeout(() => {
+      const s0 = document.getElementById('staff-pickle');
+      const p0 = document.getElementById('pet-sundae');
+      if (s0) speakBubble(s0, '.roam-staff-bubble', ['오늘도 화이팅!']);
+      if (p0) speakPet(p0, ['순대 왔어~']);
+    }, 600);
+    setTimeout(() => {
+      const s1 = document.getElementById('staff-duet');
+      const p1 = document.getElementById('pet-usagi');
+      if (s1) speakBubble(s1, '.roam-staff-bubble', ['쇼츠 훅 아이디어 나왔어!']);
+      if (p1) speakPet(p1, ['야하!!']);
+    }, 1800);
+
     if (!petTimer) {
       petTimer = setInterval(() => {
         PET_STATE.forEach((p, idx) => {
           const el = document.getElementById('pet-' + p.id);
           if (!el) return;
           const wp = PET_WAYPOINTS[Math.floor(Math.random() * PET_WAYPOINTS.length)];
-          const nextX = wp.x + (idx === 0 ? -4 : 4);
+          const nextX = wp.x + (idx === 0 ? -5 : 5);
           const nextY = wp.y + (Math.random() * 4 - 2);
           el.classList.toggle('face-left', nextX < p.x);
-          p.x = Math.max(14, Math.min(86, nextX));
-          p.y = Math.max(24, Math.min(86, nextY));
+          p.x = Math.max(15, Math.min(85, nextX));
+          p.y = Math.max(25, Math.min(85, nextY));
           el.style.left = p.x + '%';
           el.style.top = p.y + '%';
-          if (Math.random() < 0.42) setTimeout(() => speakPet(el, p.lines), 1600);
+          if (Math.random() < 0.55) setTimeout(() => speakPet(el, p.lines), 1300);
         });
-      }, 4200);
+      }, 3800);
+    }
+
+    if (!staffTimer) {
+      staffTimer = setInterval(() => {
+        // Move 2-3 staff per tick so the office feels genuinely busy & conversational
+        const picks = [...STAFF_STATE].sort(() => Math.random() - 0.5).slice(0, 3);
+        picks.forEach((s, i) => {
+          const el = document.getElementById('staff-' + s.id);
+          if (!el) return;
+          const wp = PET_WAYPOINTS[Math.floor(Math.random() * PET_WAYPOINTS.length)];
+          s.x = Math.max(16, Math.min(84, wp.x + (Math.random() * 12 - 6)));
+          s.y = Math.max(24, Math.min(84, wp.y + (Math.random() * 10 - 5)));
+          el.style.left = s.x + '%';
+          el.style.top = s.y + '%';
+          setTimeout(() => speakBubble(el, '.roam-staff-bubble', s.lines), 700 + i * 950);
+        });
+      }, 3400);
     }
   };
   if (document.getElementById('mgg-pet-layer')) window.__mountMggPets();
