@@ -1520,6 +1520,10 @@
       <label for="key-gemini">Gemini API Key (GEMINI_API_KEY)</label>
       <input id="key-gemini" type="password" placeholder="AIza...">
     </div>
+    <div class="field-group">
+      <label for="key-openai">OpenAI GPT API Key (OPENAI_API_KEY)</label>
+      <input id="key-openai" type="password" placeholder="sk-proj-...">
+    </div>
     <div class="modal-actions">
       <button class="nav-pill-btn" type="button" id="close-ai-modal">닫기</button>
       <button class="hero-cta primary" type="button" id="save-ai-keys" style="padding:9px 18px;font-size:13px;">저장하고 연결하기</button>
@@ -3289,16 +3293,22 @@
       const d = await r.json();
       const cOn = !!(d.providers && d.providers.anthropic);
       const gOn = !!(d.providers && d.providers.gemini);
-      if (cOn || gOn) {
+      const oOn = !!(d.providers && d.providers.openai);
+      const onNames = [];
+      if (oOn) onNames.push('GPT');
+      if (cOn) onNames.push('Claude');
+      if (gOn) onNames.push('Gemini');
+      if (onNames.length) {
         dot.classList.add('on');
         openBtn.classList.add('live');
-        label.textContent = cOn && gOn ? 'Claude · Gemini 연결됨' : (cOn ? 'Claude 연결됨' : 'Gemini 연결됨');
+        label.textContent = onNames.join(' · ') + ' 연결됨';
       } else {
         dot.classList.remove('on');
         openBtn.classList.remove('live');
         label.textContent = 'AI 키 연결하기';
       }
       pills.innerHTML =
+        `<span class="nav-pill-btn ${oOn ? 'live' : ''}">GPT: ${oOn ? '연결됨' : '미설정'}</span>` +
         `<span class="nav-pill-btn ${cOn ? 'live' : ''}">Claude: ${cOn ? '연결됨' : '미설정'}</span>` +
         `<span class="nav-pill-btn ${gOn ? 'live' : ''}">Gemini: ${gOn ? '연결됨' : '미설정'}</span>`;
     } catch (e) {}
@@ -3314,17 +3324,24 @@
   saveBtn.addEventListener('click', async () => {
     const anthropic = document.getElementById('key-anthropic').value.trim();
     const gemini = document.getElementById('key-gemini').value.trim();
-    if (!anthropic && !gemini) { closeModal(); return; }
+    const openaiEl = document.getElementById('key-openai');
+    const openai = openaiEl ? openaiEl.value.trim() : '';
+    if (!anthropic && !gemini && !openai) { closeModal(); return; }
     saveBtn.textContent = '저장 중...';
     try {
+      const payload = {};
+      if (anthropic) payload.anthropic = anthropic;
+      if (gemini) payload.gemini = gemini;
+      if (openai) payload.openai = openai;
       const r = await fetch('/api/keys', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ anthropic, gemini })
+        body: JSON.stringify(payload)
       });
       if (r.ok) {
         document.getElementById('key-anthropic').value = '';
         document.getElementById('key-gemini').value = '';
+        if (openaiEl) openaiEl.value = '';
         await refreshAiStatus();
         saveBtn.textContent = '연결 완료! ✓';
         setTimeout(() => { saveBtn.textContent = '저장하고 연결하기'; closeModal(); }, 700);
@@ -3370,6 +3387,7 @@
 })();
 </script>
 
+<style>.modal-backdrop { z-index: 10050 !important; }</style>
 <!-- Slack-style Pastel Two-Column Left Sidebar (Airy Feed + Mascot Avatars + Autonomous 5-AI Loop) -->
 <style>
   body.mgg-sb-open { padding-left: 560px; transition: padding-left .22s ease; }
@@ -4025,7 +4043,7 @@
   toggleBtn.addEventListener('click', () => setOpen(true));
   closeBtn.addEventListener('click', () => setOpen(false));
   document.getElementById('mgg-sb-keys-btn').addEventListener('click', () => {
-    const navBtn = document.getElementById('ai-modal-open');
+    const navBtn = document.getElementById('open-ai-modal');
     if (navBtn) navBtn.click();
   });
   document.getElementById('mgg-sb-clear-btn').addEventListener('click', () => {
