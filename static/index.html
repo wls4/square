@@ -3899,7 +3899,7 @@
     rtAutoBtn.className = 'mgg-rt-btn ' + (autoLoopOn ? 'mgg-rt-stop' : 'mgg-rt-start');
     sendEl.textContent = activeCh === 'pickle' ? '업무 전달' : '보내기';
     inputEl.placeholder = activeCh === 'roundtable'
-      ? '#5ai-회의실에 주제를 던지면 알아서 대화해요…'
+      ? '주제 입력 또는 @클로드코드 / @코덱스 업무 지시…'
       : `${c.title}에게 메시지 보내기…`;
 
     const msgs = loadMsgs(activeCh);
@@ -4024,6 +4024,32 @@
     renderBody();
 
     if (activeCh === 'roundtable') {
+      const ccMatch = text.match(/^@(?:클로드코드|claude[_-]?code)\s+([\s\S]+)/i);
+      const cxMatch = text.match(/^@(?:코덱스|codex)\s+([\s\S]+)/i);
+      if (ccMatch || cxMatch) {
+        const targetAgent = ccMatch ? 'claude_code' : 'codex';
+        const targetLabel = ccMatch ? 'Claude Code' : 'Codex';
+        const taskText = (ccMatch ? ccMatch[1] : cxMatch[1]).trim();
+        try {
+          const r = await fetch('/api/agent-inbox', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ agent: targetAgent, room: 'roundtable', message: taskText })
+          });
+          const d = await r.json();
+          const upd = loadMsgs('roundtable');
+          upd.push({
+            id: 'ag-' + Date.now(), who: 'ai', agent: 'roundtable',
+            member: ccMatch ? 'claude' : 'gpt', name: targetLabel,
+            text: d && d.ok && d.item
+              ? `[업무 접수 · ${d.item.id}] ${targetLabel} 대기함에 넣었어요! ${targetLabel} 창에서 확인하면 결과를 여기 자동으로 올려줄게요.`
+              : '업무함 등록에 실패했어요.',
+            ts: Date.now()
+          });
+          saveThread('roundtable', upd);
+        } catch {}
+        renderBody();
+        return;
+      }
       autoRoundCount = 0;
       await runRoundtable(text, false);
       return;
