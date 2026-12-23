@@ -3391,8 +3391,15 @@
 <!-- Slack-style Pastel Two-Column Left Sidebar (Airy Feed + Mascot Avatars + Autonomous 5-AI Loop) -->
 <style>
   body.mgg-sb-open { padding-left: 560px; transition: padding-left .22s ease; }
+  body.mgg-sb-open.mgg-chat-closed { padding-left: 180px; }
   body.mgg-sb-open.mgg-rail-closed { padding-left: 380px; }
-  @media (max-width: 1120px) { body.mgg-sb-open, body.mgg-sb-open.mgg-rail-closed { padding-left: 0; } }
+  body.mgg-sb-open.mgg-chat-closed.mgg-rail-closed { padding-left: 0; }
+  @media (max-width: 1120px) {
+    body.mgg-sb-open,
+    body.mgg-sb-open.mgg-chat-closed,
+    body.mgg-sb-open.mgg-rail-closed,
+    body.mgg-sb-open.mgg-chat-closed.mgg-rail-closed { padding-left: 0; }
+  }
 
   .mgg-sb-toggle {
     position: fixed; left: 16px; bottom: 20px; z-index: 9992;
@@ -3414,8 +3421,14 @@
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
   }
   .mgg-sb.open { transform: translateX(0); }
+  .mgg-sb.chat-closed { width: 180px; }
+  .mgg-sb.chat-closed .mgg-main { display: none; }
   .mgg-sb.rail-closed { width: 380px; }
   .mgg-sb.rail-closed .mgg-rail { display: none; }
+  .mgg-sb.chat-closed.rail-closed { width: 0; border-right: none; box-shadow: none; transform: translateX(-100%); }
+  @media (max-width: 560px) {
+    .mgg-sb.chat-closed { width: 132px; }
+  }
 
   .mgg-ham-btn {
     width: 30px; height: 30px; border-radius: 8px; border: 1px solid #e7e2d5;
@@ -3424,6 +3437,9 @@
     cursor: pointer; flex-shrink: 0; transition: background .12s;
   }
   .mgg-ham-btn:hover { background: #efece3; }
+  /* Show only ONE hamburger button: inside rail when open, in chat header only when rail is closed */
+  #mgg-rail-toggle-hdr { display: none; }
+  .mgg-sb.rail-closed #mgg-rail-toggle-hdr { display: inline-flex; }
 
   /* Left Pastel Channel Rail */
   .mgg-rail {
@@ -4139,14 +4155,47 @@
   });
   rtMoreBtn.addEventListener('click', () => { runRoundtable('', true); });
 
+  function setChatOpen(on) {
+    sb.classList.toggle('chat-closed', !on);
+    document.body.classList.toggle('mgg-chat-closed', !on);
+    localStorage.setItem('mgg-chat-open', on ? '1' : '0');
+    if (on) {
+      sb.classList.add('open');
+      document.body.classList.add('mgg-sb-open');
+      localStorage.setItem('mgg-sb-open', '1');
+      syncStatus(); syncFromServer(); syncPickleReplies(); renderAll();
+    } else if (sb.classList.contains('rail-closed')) {
+      setOpen(false);
+    }
+  }
+  function setRailOpen(on) {
+    sb.classList.toggle('rail-closed', !on);
+    document.body.classList.toggle('mgg-rail-closed', !on);
+    localStorage.setItem('mgg-rail-open', on ? '1' : '0');
+    if (!on && sb.classList.contains('chat-closed')) {
+      setOpen(false);
+    }
+  }
   function setOpen(on) {
     sb.classList.toggle('open', on);
     document.body.classList.toggle('mgg-sb-open', on);
     localStorage.setItem('mgg-sb-open', on ? '1' : '0');
-    if (on) { syncStatus(); syncFromServer(); syncPickleReplies(); renderAll(); }
+    if (on) {
+      if (sb.classList.contains('chat-closed') && sb.classList.contains('rail-closed')) {
+        sb.classList.remove('rail-closed', 'chat-closed');
+        document.body.classList.remove('mgg-rail-closed', 'mgg-chat-closed');
+        localStorage.setItem('mgg-rail-open', '1');
+        localStorage.setItem('mgg-chat-open', '1');
+      }
+      syncStatus(); syncFromServer(); syncPickleReplies(); renderAll();
+    }
   }
-  toggleBtn.addEventListener('click', () => setOpen(true));
-  closeBtn.addEventListener('click', () => setOpen(false));
+  toggleBtn.addEventListener('click', () => {
+    setOpen(true);
+    setRailOpen(true);
+    setChatOpen(true);
+  });
+  closeBtn.addEventListener('click', () => setChatOpen(false));
   document.getElementById('mgg-sb-keys-btn').addEventListener('click', () => {
     const navBtn = document.getElementById('open-ai-modal');
     if (navBtn) navBtn.click();
@@ -4157,20 +4206,22 @@
     renderBody();
   });
 
-  function setRailOpen(on) {
-    sb.classList.toggle('rail-closed', !on);
-    document.body.classList.toggle('mgg-rail-closed', !on);
-    localStorage.setItem('mgg-rail-open', on ? '1' : '0');
+  function toggleRail() {
+    const willOpen = sb.classList.contains('rail-closed');
+    setRailOpen(willOpen);
   }
-  function toggleRail() { setRailOpen(sb.classList.contains('rail-closed')); }
   const railBtnIn = document.getElementById('mgg-rail-toggle-in');
   const railBtnHdr = document.getElementById('mgg-rail-toggle-hdr');
   if (railBtnIn) railBtnIn.addEventListener('click', toggleRail);
   if (railBtnHdr) railBtnHdr.addEventListener('click', toggleRail);
-  const savedRail = localStorage.getItem('mgg-rail-open');
-  setRailOpen(savedRail === null ? true : savedRail === '1');
+  document.getElementById('mgg-rail-fav').addEventListener('click', () => setChatOpen(true));
+  document.getElementById('mgg-rail-dm').addEventListener('click', () => setChatOpen(true));
 
+  const savedRail = localStorage.getItem('mgg-rail-open');
+  const savedChat = localStorage.getItem('mgg-chat-open');
   const savedOpen = localStorage.getItem('mgg-sb-open');
+  setRailOpen(savedRail === null ? true : savedRail === '1');
+  setChatOpen(savedChat === null ? true : savedChat === '1');
   const shouldOpen = savedOpen === null ? (window.innerWidth > 980) : savedOpen === '1';
   setOpen(shouldOpen);
   setInterval(syncPickleReplies, 20000);
