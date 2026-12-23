@@ -3900,8 +3900,18 @@
 
   let activeCh = 'roundtable';
   let aiStatus = { anthropic: false, gemini: false, openai: true, muse: false };
-  let autoLoopOn = false;
+  let autoLoopOn = localStorage.getItem('mgg-rt-auto') !== '0';
   let autoRoundCount = 0;
+  const MAX_AUTO_ROUNDS = 12;
+  const AUTO_INTERVAL_MS = 45000;
+  const AUTO_TOPICS = [
+    '오늘(한국시간 기준) 넬스 월드 쇼츠 1편 조회수 터뜨릴 첫 3초 훅이랑 제목 아이디어 바로 만들어줘',
+    '엣시(Etsy) 글로벌 샵 디지털 상품(브라이덜 샤워·굿노트 스티커) 1차 10종 중 제일 잘 팔릴 3개랑 영문 키워드·가격대 토론해줘',
+    '인스타 카드뉴스랑 쓰레드에서 바로 반응 나올 오늘의 주제·첫 문장 카피 3개씩 주고받아줘',
+    '무신사·에이블리·스마트스토어 매출 올릴 현실적인 오늘의 액션 아이템 하나씩 정해서 보고해줘',
+    '민진 대표님이 오늘 꼭 체크하면 좋을 우선순위 업무 3가지랑 각자 맡을 파트 정리해줘'
+  ];
+  let autoTopicIdx = 0;
   let busy = false;
   let autoTimer = null;
 
@@ -4121,9 +4131,22 @@
   function stopAutoLoop() {
     autoLoopOn = false;
     autoRoundCount = 0;
+    localStorage.setItem('mgg-rt-auto', '0');
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
     rtStatus.textContent = '일시정지됨';
     renderBody();
+  }
+  function scheduleNextAuto(delayMs) {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    if (!autoLoopOn || autoRoundCount >= MAX_AUTO_ROUNDS) return;
+    const sec = Math.max(1, Math.round(delayMs / 1000));
+    rtStatus.textContent = `🟢 자동 대화 중 · 다음 ${sec}초 (${autoRoundCount}/${MAX_AUTO_ROUNDS})`;
+    autoTimer = setTimeout(() => {
+      if (!autoLoopOn || busy) return;
+      const t = AUTO_TOPICS[autoTopicIdx % AUTO_TOPICS.length];
+      autoTopicIdx++;
+      runRoundtable(t, true);
+    }, delayMs);
   }
 
   async function runRoundtable(topic, continueMode) {
@@ -4169,12 +4192,13 @@
       rtStatus.textContent = '연결 오류';
     }
     busy = false;
-    if (autoLoopOn && autoRoundCount < 6) {
-      rtStatus.textContent = `다음 라운드 준비 중 (${autoRoundCount}/6)…`;
-      autoTimer = setTimeout(() => { if (autoLoopOn) runRoundtable('', true); }, 2000);
+    if (autoLoopOn && autoRoundCount < MAX_AUTO_ROUNDS) {
+      scheduleNextAuto(AUTO_INTERVAL_MS);
     } else if (autoLoopOn) {
-      stopAutoLoop();
-      rtStatus.textContent = '6라운드 완료';
+      autoLoopOn = false;
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      rtStatus.textContent = `${MAX_AUTO_ROUNDS}라운드 완료 · 다시 누르면 이어서 토론`;
+      renderBody();
     }
   }
 
@@ -4268,8 +4292,11 @@
     if (autoLoopOn) { stopAutoLoop(); return; }
     autoLoopOn = true;
     autoRoundCount = 0;
+    localStorage.setItem('mgg-rt-auto', '1');
     renderBody();
-    runRoundtable('', true);
+    const t = AUTO_TOPICS[autoTopicIdx % AUTO_TOPICS.length];
+    autoTopicIdx++;
+    runRoundtable(t, true);
   });
   rtMoreBtn.addEventListener('click', () => { runRoundtable('', true); });
 
@@ -4343,6 +4370,20 @@
   const shouldOpen = savedOpen === null ? (window.innerWidth > 980) : savedOpen === '1';
   setOpen(shouldOpen);
   setInterval(syncPickleReplies, 20000);
+  // Auto-start lively 5-AI office chat on load when enabled & at least one AI key is connected
+  if (autoLoopOn) {
+    setTimeout(async () => {
+      try { await syncStatus(); } catch {}
+      const hasAny = aiStatus.openai || aiStatus.anthropic || aiStatus.gemini || aiStatus.muse;
+      if (autoLoopOn && hasAny && !busy) {
+        const t = AUTO_TOPICS[autoTopicIdx % AUTO_TOPICS.length];
+        autoTopicIdx++;
+        runRoundtable(t, true);
+      } else if (!hasAny) {
+        rtStatus.textContent = 'AI 키 연결 대기 중';
+      }
+    }, 2800);
+  }
 })();
 </script>
 
