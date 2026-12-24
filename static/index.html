@@ -2136,8 +2136,8 @@
       short: '플리',
       desc: '플레이리스트 채널 · 기획 · 제작 · 실행 · 분석',
       color: 'var(--pli)', soft: 'var(--pli-soft)', ink: 'var(--pli-ink)', stroke: '#B04868',
-      image: 'yt-pli-v2.png',
-      alt: '플리팀 4개 방 클레이 미니어처 — 기획팀, 제작팀, 실행팀, 분석팀',
+      image: 'yt-pli-v3.jpg',
+      alt: '플리팀 오픈플랜 오피스 — 기획팀, 제작팀, 실행팀, 분석팀',
       stageColors: { plan: '#C45B7A', prod: '#9C4F86', exec: '#6D8C78', anal: '#3E8A78' },
       tasks: {
         plan: [
@@ -2165,8 +2165,8 @@
       short: '넬스 월드',
       desc: "Nell's Strange Worlds (@Nell-s-world)",
       color: 'var(--nells)', soft: 'var(--nells-soft)', ink: 'var(--nells-ink)', stroke: '#5856A8',
-      image: 'yt-nells-v2.png',
-      alt: '넬스 월드팀 4개 방 클레이 미니어처 — 기획팀, 제작팀, 실행팀, 분석팀',
+      image: 'yt-nells-v3.jpg',
+      alt: '넬스 월드팀 오픈플랜 오피스 — 기획팀, 제작팀, 실행팀, 분석팀',
       stageColors: { plan: '#9B6A8B', prod: '#6B58A8', exec: '#4D86A8', anal: '#5E68B0' },
       tasks: {
         plan: [
@@ -2616,25 +2616,25 @@
       const pliS = channelStats('pli');
       const nellsS = channelStats('nells');
       stageEl.innerHTML = `
-        <img src="yt-hub-v2.png" alt="유튜브팀 2개 방 클레이 미니어처 — 플리팀, 넬스 월드팀">
-        <div class="pin-marker" style="left:27%;top:43%;" aria-hidden="true">
+        <img src="yt-hub-v3.jpg" alt="유튜브팀 오픈플랜 오피스 — 플리팀, 넬스 월드팀">
+        <div class="pin-marker" style="left:30%;top:42%;" aria-hidden="true">
           <svg class="pin-cone" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M18 2C9.716 2 3 8.716 3 17C3 28.2 18 44 18 44C18 44 33 28.2 33 17C33 8.716 26.284 2 18 2Z" fill="#B04868" stroke="#ffffff" stroke-width="2.6"/>
             <circle cx="18" cy="17" r="6.2" fill="#ffffff"/>
           </svg>
           <div class="pin-shadow"></div>
         </div>
-        <div class="pin-marker" style="left:73%;top:43%;" aria-hidden="true">
+        <div class="pin-marker" style="left:74%;top:42%;" aria-hidden="true">
           <svg class="pin-cone" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M18 2C9.716 2 3 8.716 3 17C3 28.2 18 44 18 44C18 44 33 28.2 33 17C33 8.716 26.284 2 18 2Z" fill="#5856A8" stroke="#ffffff" stroke-width="2.6"/>
             <circle cx="18" cy="17" r="6.2" fill="#ffffff"/>
           </svg>
           <div class="pin-shadow"></div>
         </div>
-        <button class="room-hit" data-ch="pli" style="left:6%;top:29%;width:42%;height:46%;" type="button" aria-label="플리팀 방으로 입장"></button>
-        <button class="room-hit" data-ch="nells" style="left:52%;top:29%;width:42%;height:46%;" type="button" aria-label="넬스 월드팀 방으로 입장"></button>
-        <button class="room-pill is-active" data-ch="pli" style="left:27%;top:25%;background:#B04868;border-color:#B04868;" type="button">🎵 플리팀 <span class="pill-pct">${pliS.pct}%</span></button>
-        <button class="room-pill is-active" data-ch="nells" style="left:73%;top:25%;background:#5856A8;border-color:#5856A8;" type="button">🌍 넬스 월드팀 <span class="pill-pct">${nellsS.pct}%</span></button>
+        <button class="room-hit" data-ch="pli" style="left:12%;top:31%;width:35%;height:34%;" type="button" aria-label="플리팀 방으로 입장"></button>
+        <button class="room-hit" data-ch="nells" style="left:57%;top:31%;width:36%;height:34%;" type="button" aria-label="넬스 월드팀 방으로 입장"></button>
+        <button class="room-pill is-active" data-ch="pli" style="left:26%;top:27%;background:#B04868;border-color:#B04868;" type="button">🎵 플리팀 <span class="pill-pct">${pliS.pct}%</span></button>
+        <button class="room-pill is-active" data-ch="nells" style="left:76%;top:27%;background:#5856A8;border-color:#5856A8;" type="button">🌍 넬스 월드팀 <span class="pill-pct">${nellsS.pct}%</span></button>
       `;
 
       stageEl.querySelectorAll('[data-ch]').forEach(btn => {
@@ -2663,16 +2663,16 @@
       });
 
       const igRooms = [
-        { id: 'main',     label: '📸 인스타·쓰레드', px: 26, py: 9,  hit: 'left:7%;top:11%;width:41%;height:37%;',  pinX: 27, pinY: 26 },
-        { id: 'cardnews', label: '🗂️ 카드뉴스 발행', px: 74, py: 9,  hit: 'left:52%;top:11%;width:41%;height:37%;', pinX: 73, pinY: 26 },
-        { id: 'tiktok',   label: '🎵 틱톡팀',        px: 26, py: 91, hit: 'left:7%;top:52%;width:41%;height:38%;',  pinX: 27, pinY: 64 },
-        { id: 'blog',     label: '✍️ 블로그팀',      px: 74, py: 91, hit: 'left:52%;top:52%;width:41%;height:38%;', pinX: 73, pinY: 64 }
+        { id: 'main',     label: '📸 인스타·쓰레드', px: 26, py: 22, hit: 'left:10%;top:27%;width:35%;height:26%;', pinX: 30, pinY: 38 },
+        { id: 'cardnews', label: '🗂️ 카드뉴스 발행', px: 72, py: 22, hit: 'left:50%;top:27%;width:36%;height:26%;', pinX: 61, pinY: 38 },
+        { id: 'tiktok',   label: '🎵 틱톡팀',        px: 26, py: 75, hit: 'left:18%;top:49%;width:28%;height:24%;', pinX: 31, pinY: 54 },
+        { id: 'blog',     label: '✍️ 블로그팀',      px: 71, py: 75, hit: 'left:50%;top:49%;width:34%;height:24%;', pinX: 63, pinY: 55 }
       ];
       const activeIgMeta = igRooms.find(ir => ir.id === activeIgSub) || igRooms[0];
       const igPinColor = IG_SUBTEAMS[activeIgMeta.id].stroke || '#C94D7A';
 
       stageEl.innerHTML = `
-        <img src="ig-hub-v2.png" alt="SNS 자동발행 및 블로그 4개 방 클레이 미니어처 — 인스타·쓰레드, 카드뉴스 자동발행, 틱톡팀, 블로그팀">
+        <img src="ig-hub-v3.jpg" alt="SNS 자동발행 및 블로그 오픈플랜 오피스 — 인스타·쓰레드, 카드뉴스 자동발행, 틱톡팀, 블로그팀">
         <div class="pin-marker" style="left:${activeIgMeta.pinX}%;top:${activeIgMeta.pinY}%;" aria-hidden="true">
           <svg class="pin-cone" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M18 2C9.716 2 3 8.716 3 17C3 28.2 18 44 18 44C18 44 33 28.2 33 17C33 8.716 26.284 2 18 2Z" fill="${igPinColor}" stroke="#ffffff" stroke-width="2.6"/>
@@ -2713,12 +2713,19 @@
       render(false);
     });
 
-    const stageRooms = [
-      { id: 'plan', label: '📝 기획팀', px: 50, py: 9,  hit: 'left:30%;top:10%;width:40%;height:26%;', pinX: 50, pinY: 22 },
-      { id: 'prod', label: '🎬 제작팀', px: 20, py: 32, hit: 'left:6%;top:32%;width:38%;height:28%;',  pinX: 26, pinY: 45 },
-      { id: 'exec', label: '🚀 실행팀', px: 80, py: 32, hit: 'left:56%;top:32%;width:38%;height:28%;', pinX: 74, pinY: 45 },
-      { id: 'anal', label: '📈 분석팀', px: 50, py: 92, hit: 'left:30%;top:58%;width:40%;height:30%;', pinX: 50, pinY: 69 }
-    ];
+    const stageRooms = view === 'pli'
+      ? [
+          { id: 'plan', label: '📝 기획팀', px: 47, py: 18, hit: 'left:31%;top:22%;width:32%;height:24%;', pinX: 44, pinY: 36 },
+          { id: 'prod', label: '🎬 제작팀', px: 19, py: 32, hit: 'left:6%;top:36%;width:30%;height:28%;',  pinX: 21, pinY: 47 },
+          { id: 'exec', label: '🚀 실행팀', px: 77, py: 33, hit: 'left:58%;top:37%;width:27%;height:26%;', pinX: 68, pinY: 46 },
+          { id: 'anal', label: '📈 분석팀', px: 50, py: 79, hit: 'left:32%;top:51%;width:32%;height:27%;', pinX: 49, pinY: 59 }
+        ]
+      : [
+          { id: 'plan', label: '📝 기획팀', px: 48, py: 18, hit: 'left:32%;top:22%;width:32%;height:24%;', pinX: 46, pinY: 34 },
+          { id: 'prod', label: '🎬 제작팀', px: 19, py: 32, hit: 'left:6%;top:38%;width:30%;height:28%;',  pinX: 22, pinY: 49 },
+          { id: 'exec', label: '🚀 실행팀', px: 78, py: 33, hit: 'left:59%;top:38%;width:27%;height:25%;', pinX: 70, pinY: 47 },
+          { id: 'anal', label: '📈 분석팀', px: 50, py: 79, hit: 'left:33%;top:50%;width:32%;height:27%;', pinX: 49, pinY: 59 }
+        ];
     const activeSrMeta = stageRooms.find(sr => sr.id === activeStage) || stageRooms[0];
     const srPinColor = ch.stageColors[activeSrMeta.id] || '#B04868';
 
@@ -2876,12 +2883,7 @@
 
   function buildChatHtml(chatKey, senderIds, accent) {
     const msgs = getChatMsgs(chatKey);
-    if (!senderIds.includes(chatSender)) chatSender = senderIds[0];
-
-    const senderChips = senderIds.map(id => {
-      const sp = STAFF[id];
-      return `<button class="sender-chip ${chatSender === id ? 'active' : ''}" data-sender="${id}" type="button">${sp.name}</button>`;
-    }).join('');
+    chatSender = 'minjin';
 
     const aiIds = new Set(['pickle', 'claude', 'chatgpt', 'muse']);
     const bubbles = msgs.map(m => {
@@ -2905,12 +2907,11 @@
 
     return `
       <div>
-        <div class="sec-label">누구로 말할까요?</div>
-        <div class="chat-sender-row">${senderChips}</div>
+        <div class="sec-label" style="margin-bottom:8px;">이 방에 말씀하시면 맞는 팀이 알아서 대답해요</div>
         <div class="chat-box" id="chat-box">${bubbles || '<div class="hint-box">첫 메시지를 남겨보세요!</div>'}</div>
         <div class="quick-cmds">${quickHtml}</div>
         <form class="add-form" id="chat-form">
-          <input class="add-input" id="chat-input" type="text" placeholder="${STAFF[chatSender].name}님으로 메시지 보내기..." maxlength="500" autocomplete="off">
+          <input class="add-input" id="chat-input" type="text" placeholder="여기에 치시면 맞는 팀이 바로 답해요..." maxlength="500" autocomplete="off">
           <button class="add-btn" id="pickle-send-btn" style="background:#55C922;border-radius:999px;padding:0 12px;font-size:12px;" type="button" title="피클 앱으로 실제 실행 요청 보내기">📬 피클</button>
           <button class="add-btn" style="background:${accent};border-radius:999px;padding:0 16px;" type="submit">↑ 전송</button>
         </form>
@@ -3182,22 +3183,42 @@
         render(false);
         scrollChatBottom();
 
-        /* Trigger REAL AI execution via backend (Claude API), with graceful local fallback! */
+        /* Trigger REAL AI execution via backend, automatically routing to the right team/member! */
         if (senderNow === 'minjin') {
           const ctx = getContextSnapshot(chatKey);
-          const leadId = {
-            cafe: 'pickle', ceo: 'claude', ig: 'claude', 'ig-cardnews': 'claude',
-            'ig-tiktok': 'muse', 'ig-blog': 'claude', mr: 'claude', cm: 'seojun',
-            'yt-pli': 'harin', 'yt-nells': 'muse'
-          }[chatKey] || 'claude';
+          const pickLead = (rk, msg) => {
+            const mt = (msg || '').toLowerCase();
+            if (/블루퍼|춤|눈사람|스노우|snowman|넬스|nell|쇼츠/.test(mt)) return 'muse';
+            if (/편집|자막|썸네일|사운드|믹싱/.test(mt)) return 'doyoon';
+            if (/플리|곡|노래|음악|플레이리스트|playlist/.test(mt)) return 'harin';
+            if (/블로그|원고|포스팅|카드뉴스|카피/.test(mt)) return 'claude';
+            if (/인스타|쓰레드|릴스|피드/.test(mt)) return 'yujin';
+            if (/틱톡|tiktok/.test(mt)) return 'muse';
+            if (/시장조사|키워드|분석|지표|트렌드|리서치|ctr/.test(mt)) return 'minjae';
+            if (/무신사|에이블리|ssg|이마트|스마트스토어|엣시|etsy|커머스|매출|프로모션/.test(mt)) return 'seojun';
+            if (/커피|라떼|카페|간식/.test(mt)) return 'barista';
+            if (/일정|캘린더|예약|피클|알림/.test(mt)) return 'pickle';
+            if ((rk === 'yt-nells' || rk === 'yt-pli') && typeof activeStage !== 'undefined') {
+              if (activeStage === 'prod') return 'doyoon';
+              if (activeStage === 'anal') return 'minjae';
+            }
+            return {
+              cafe: 'pickle', ceo: 'pickle', ig: 'yujin', 'ig-cardnews': 'claude',
+              'ig-tiktok': 'muse', 'ig-blog': 'claude', mr: 'minjae', cm: 'seojun',
+              'yt-pli': 'harin', 'yt-nells': 'muse'
+            }[rk] || 'claude';
+          };
+          const leadId = pickLead(chatKey, text);
           const lead = STAFF[leadId] || STAFF.claude;
           const history = getChatMsgs(chatKey).slice(-8).map(m => ({ who: m.who, text: m.text }));
+          const kstDayKey = window.__mggKstToday || '2026-12-24';
+          const todayEvs = (typeof getDayEvents === 'function' ? getDayEvents(kstDayKey) : []).map(e => `${e.time} ${e.text}`).join(' / ');
           const ctxText = [
             `팀명: ${ctx.name}`,
             `평균 진행률: ${ctx.pct}% (${ctx.doneCount}/${ctx.totalCount} 완료)`,
             ctx.breakdown ? `세부: ${ctx.breakdown}` : '',
             ctx.pending.length ? `남은 업무:\n` + ctx.pending.slice(0, 6).map(q => `- ${q.text} (${q.pct}%)`).join('\n') : '남은 업무: 없음',
-            `오늘 일정(12/22 화): 12:00 Snowman 업로드 (로그인 대기) / 19:00 블루퍼 릴 vs 춤 스토리 슬롯 / 21:00 용치마 방문`
+            `오늘 날짜: ${kstDayKey}${todayEvs ? ' · 일정: ' + todayEvs : ''}`
           ].filter(Boolean).join('\n');
 
           const boxNow = document.getElementById('chat-box');
