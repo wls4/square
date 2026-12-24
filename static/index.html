@@ -5367,7 +5367,7 @@
   const CHANNEL_META = {
     '넬스 월드 · 쇼츠': {
       pill: '🎬 넬스 월드 쇼츠',
-      defaultProvider: 'gemini',
+      defaultProvider: 'anthropic',
       uploadUrl: 'https://studio.youtube.com/',
       uploadLabel: '유튜브 스튜디오 ↗',
       slot: '쇼츠 업로드',
@@ -5403,7 +5403,7 @@
     },
     '틱톡': {
       pill: '🎵 틱톡 숏폼',
-      defaultProvider: 'gemini',
+      defaultProvider: 'openai',
       uploadUrl: 'https://www.tiktok.com/upload',
       uploadLabel: '틱톡 업로드 ↗',
       slot: '틱톡 업로드',
@@ -5488,37 +5488,77 @@
     t._apvTimer = setTimeout(() => t.classList.remove('show'), 1900);
   }
 
+  function cleanReplyText(raw) {
+    let txt = String(raw ?? '').trim();
+    if (txt.startsWith('```')) {
+      txt = txt.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    }
+    if (txt.startsWith('{') && txt.includes('"reply"')) {
+      try {
+        const obj = JSON.parse(txt);
+        if (obj && typeof obj.reply === 'string') return obj.reply.trim();
+      } catch {
+        const m = txt.match(/"reply"\s*:\s*"([\s\S]*?)(?:"\s*,\s*"progress_delta"|"\s*\})/);
+        if (m) return m[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').trim();
+      }
+    }
+    return txt;
+  }
+
+  async function callDraftApi(prov, channel, topic) {
+    const meta = CHANNEL_META[channel] || CHANNEL_META['인스타 · 카드뉴스'];
+    const todayStr = typeof window.__mggKstToday === 'function' ? window.__mggKstToday() : new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
+    const resp = await fetch('api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider: prov,
+        roomName: channel,
+        staffName: PROVIDER_OWNER[prov] || 'AI',
+        staffRole: '콘텐츠 초안 생성기',
+        message: meta.prompt(topic),
+        context: `오늘 날짜: ${todayStr} (Asia/Seoul). 대표님이 외부 사이트 안 나가고 mgg 안에서 바로 복사해 업로드할 실제 초안을 원합니다.`
+      })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.ok || !data.reply) {
+      throw new Error(data.message || data.error || 'AI 응답을 받지 못했어요.');
+    }
+    return { provider: data.provider || prov, body: cleanReplyText(data.reply) };
+  }
+
   async function generateDraft({ channel, provider, topic, replaceItem }) {
     const meta = CHANNEL_META[channel] || CHANNEL_META['인스타 · 카드뉴스'];
     const wantedProvider = provider === 'auto' ? meta.defaultProvider : provider;
+    const fallbacks = provider === 'auto'
+      ? [wantedProvider, 'anthropic', 'openai', 'gemini'].filter((v, i, a) => a.indexOf(v) === i)
+      : [wantedProvider, 'anthropic', 'openai'].filter((v, i, a) => a.indexOf(v) === i);
     generating = true;
     genStatus = `✨ ${PROVIDER_LABEL[wantedProvider] || wantedProvider}로 "${channel}" 초안 생성 중이에요…`;
     render();
     try {
-      const resp = await fetch('api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          provider: wantedProvider,
-          roomName: channel,
-          staffName: PROVIDER_OWNER[wantedProvider] || 'AI',
-          staffRole: '콘텐츠 초안 생성기',
-          message: meta.prompt(topic),
-          context: `오늘 날짜: ${window.__mggKstToday || '2026-12-24'}. 대표님이 외부 사이트 안 나가고 mgg 안에서 바로 복사해 업로드할 실제 초안을 원합니다.`
-        })
-      });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok || !data.ok || !data.reply) {
-        throw new Error(data.message || data.error || 'AI 응답을 받지 못했어요.');
+      let result = null;
+      let lastErr = null;
+      for (const p of fallbacks) {
+        try {
+          if (p !== wantedProvider) {
+            genStatus = `⏳ ${PROVIDER_LABEL[wantedProvider]} 지연 → ${PROVIDER_LABEL[p]}로 자동 전환해서 뽑는 중…`;
+            render();
+          }
+          result = await callDraftApi(p, channel, topic);
+          break;
+        } catch (err) {
+          lastErr = err;
+        }
       }
-      const usedProvider = data.provider || wantedProvider;
-      const usedOwner = PROVIDER_OWNER[usedProvider] || PROVIDER_LABEL[usedProvider] || 'AI';
+      if (!result) throw lastErr || new Error('AI 응답을 받지 못했어요.');
+      const usedOwner = PROVIDER_OWNER[result.provider] || PROVIDER_LABEL[result.provider] || 'AI';
       const titleText = topic
         ? `[${channel.split('·')[0].trim()}] ${topic}`
         : `${channel} · ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 생성본`;
 
       if (replaceItem) {
-        replaceItem.body = data.reply;
+        replaceItem.body = result.body;
         replaceItem.owner = usedOwner;
         replaceItem.sample = false;
         replaceItem.status = 'pending';
@@ -5531,7 +5571,7 @@
           owner: usedOwner,
           slot: meta.slot,
           title: titleText,
-          body: data.reply,
+          body: result.body,
           status: 'pending',
           note: '',
           topic: topic || '',
