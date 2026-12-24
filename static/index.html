@@ -5493,13 +5493,19 @@
     if (txt.startsWith('```')) {
       txt = txt.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
     }
-    if (txt.startsWith('{') && txt.includes('"reply"')) {
+    const idx = txt.indexOf('"reply"');
+    if (txt.startsWith('{') && idx !== -1) {
       try {
         const obj = JSON.parse(txt);
         if (obj && typeof obj.reply === 'string') return obj.reply.trim();
       } catch {
-        const m = txt.match(/"reply"\s*:\s*"([\s\S]*?)(?:"\s*,\s*"progress_delta"|"\s*\})/);
-        if (m) return m[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').trim();
+        const colon = txt.indexOf(':', idx);
+        const qStart = colon !== -1 ? txt.indexOf('"', colon + 1) : -1;
+        if (qStart !== -1) {
+          let rest = txt.slice(qStart + 1);
+          rest = rest.replace(/"\s*,\s*"progress_delta"[\s\S]*$/, '').replace(/"\s*\}\s*$/, '').replace(/"$/, '');
+          return rest.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\').trim();
+        }
       }
     }
     return txt;
